@@ -353,7 +353,7 @@
       document.getElementById('l-pass').value = '';
       applyAuthUI();
       if (typeof window.refreshFromSheet === 'function') {
-        window.refreshFromSheet().catch(err => console.warn('Bootstrap lỗi:', err));
+        window.refreshFromSheet().catch(err => console.warn('Bootstrap loi:', err));
       }
     }
 
@@ -374,7 +374,7 @@
       }
       applyAuthUI();
       if (currentUser && typeof window.refreshFromSheet === 'function') {
-        window.refreshFromSheet().catch(err => console.warn('Bootstrap lỗi:', err));
+        window.refreshFromSheet().catch(err => console.warn('Bootstrap loi:', err));
       }
     }
 
