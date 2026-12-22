@@ -849,13 +849,17 @@
       initApp();
     }
   </script>
-</body>
-</html><script>
+<script>
 (function () {
-  const API_URL = 'https://script.google.com/macros/s/AKfycbzDdickzlMHupXcrHZHN8UvsZnQS_uYwbJ3di-F5brbR6CCiUNTvwE6QH79UvrGpmaF/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbzDdickzlMHupXcrHZHN8UvsZnQS_uYwbJ3di-F5brbR6CC1UNTvwE6QH79UvrGpmaF/exec';
   let authCreds = { username: '', pass: '' };
 
+  window.setApiAuth = function (username, pass) {
+    authCreds = { username: username || '', pass: pass || '' };
+  };
+
   window.api = async function api(action, payload = {}) {
+    const safePayload = payload && typeof payload === 'object' ? payload : {};
     const res = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -863,87 +867,23 @@
         action,
         username: authCreds.username,
         pass: authCreds.pass,
-        payload,
-        id: payload.id
+        payload: safePayload,
+        id: safePayload.id || ''
       })
     });
     const data = await res.json();
-    if (!data.ok) throw new Error(data.error || 'Lỗi kết nối máy chủ');
-    return data;
-  };
-
-  async function refreshFromSheet() {
-    const data = await window.api('bootstrap');
-    if (typeof currentUser !== 'undefined') currentUser = data.user;
-    if (typeof cases !== 'undefined') cases = data.cases || [];
-    if (typeof milestones !== 'undefined') milestones = data.milestones || [];
-    if (typeof users !== 'undefined') users = data.users || [];
-    return data;
-  }
-
-  window.handleLogin = async function handleLogin(e) {
-    if (e && e.preventDefault) e.preventDefault();
-    const uEl = document.getElementById('l-user');
-    const pEl = document.getElementById('l-pass');
-    authCreds = {
-      username: (uEl ? uEl.value : '').trim().toLowerCase(),
-      pass: (pEl ? pEl.value : '').trim()
-    };
-    try {
-      await refreshFromSheet();
-      if (typeof showLoginError === 'function') showLoginError('');
-      if (typeof applyAuthUI === 'function') applyAuthUI();
-      if (typeof renderAll === 'function') renderAll();
-    } catch (err) {
-      if (typeof showLoginError === 'function') {
-        showLoginError(err.message || 'Sai tài khoản hoặc mật khẩu.');
-      } else {
-        alert(err.message || 'Không đăng nhập được.');
-      }
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || 'Lỗi kết nối máy chủ');
     }
-  };
-
-  window.submitComplete = async function submitComplete(e) {
-    if (e && e.preventDefault) e.preventDefault();
-    const payload = {
-      id: document.getElementById('cm-id')?.value,
-      completed: document.getElementById('cm-completed')?.value || '',
-      ok: Number(document.getElementById('cm-ok')?.value || 0),
-      notOk: Number(document.getElementById('cm-notOk')?.value || 0),
-      insufficient: Number(document.getElementById('cm-insufficient')?.value || 0)
-    };
-    try {
-      await window.api('updateComplete', payload);
-      await refreshFromSheet();
-      if (typeof closeCompleteModal === 'function') closeCompleteModal();
-      if (typeof renderAll === 'function') renderAll();
-    } catch (err) {
-      alert(err.message);
-    }
+    return data;
   };
 
   window.syncUpsertCase = async function syncUpsertCase(caseObj) {
-    await window.api('upsertCase', caseObj);
-    await refreshFromSheet();
+    const data = await window.api('upsertCase', caseObj);
+    if (typeof refreshFromSheet === 'function') await refreshFromSheet();
     if (typeof renderAll === 'function') renderAll();
-  };
-
-  window.syncDeleteCase = async function syncDeleteCase(id) {
-    await window.api('deleteCase', { id });
-    await refreshFromSheet();
-    if (typeof renderAll === 'function') renderAll();
-  };
-
-  window.syncSaveUser = async function syncSaveUser(userObj) {
-    await window.api('saveUser', userObj);
-    await refreshFromSheet();
-    if (typeof renderAll === 'function') renderAll();
-  };
-
-  window.syncSaveMilestone = async function syncSaveMilestone(msObj) {
-    await window.api('saveMilestone', msObj);
-    await refreshFromSheet();
-    if (typeof renderAll === 'function') renderAll();
+    return data;
   };
 })();
 </script>
+</body>
