@@ -484,8 +484,116 @@
     function importJSON(e) { const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(Array.isArray(d.cases))cases=d.cases.map(normalizeCase); if(Array.isArray(d.milestones))milestones=d.milestones; if(Array.isArray(d.users)&&d.users.length)users=d.users; ensureStaffAccountsFromCases(cases); saveLocal(); renderAll(); }catch{alert('File JSON không hợp lệ.');} }; r.readAsText(f); }
     function downloadCSV(rows, filename) { const csv='\uFEFF'+rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})); a.download=filename; a.click(); }
     function exportCSV() { downloadCSV([['STT','Lĩnh vực','CQTC','Cấp ĐTV','SL YC','Số vụ GĐ','Nội dung','GĐV1','GĐV2','GĐV3','TL1','TL2','TL3','Tiếp nhận','Thời hạn','Hoàn thành','KĐ đúng','KĐ sai','Không đủ CS'],...cases.map(c=>[sanitizeNumber(c.stt),c.field,c.cqtc,c.tier,sanitizeNumber(c.reqCount),c.caseNo,c.content,c.gdv1,c.gdv2,c.gdv3,c.tl1,c.tl2,c.tl3,fmtDate(c.received),fmtDate(c.deadline),fmtDate(c.completed),sanitizeNumber(c.ok),sanitizeNumber(c.notOk),sanitizeNumber(c.insufficient)])],'danh-sach-giam-dinh.csv'); }
-    function exportReportCSV() { const from=document.getElementById('r-from').value,to=document.getElementById('r-to').value,tier=document.getElementById('r-tier').value; const list=getReportFilteredCases(from,to,tier); downloadCSV([['STT','Số vụ GĐ','Lĩnh vực','Cấp ĐTV','Tiếp nhận','Hoàn thành','Số ngày xử lý','KĐ đúng','KĐ sai','Không đủ CS','Mức độ cảnh báo'],...list.map(c=>[sanitizeNumber(c.stt),c.caseNo,c.field,c.tier,fmtDate(c.received),fmtDate(c.completed),calcDays(c),sanitizeNumber(c.ok),sanitizeNumber(c.notOk),sanitizeNumber(c.insufficient),alertInfo(c).label])],`bao-cao-${from||'all'}-den-${to||'all'}.csv`); }
-    function exportPeriodCSV(period) { document.getElementById('r-type').value=period; applyReportPeriodPreset(); exportReportCSV(); }
+    function calcCompletedReqTotal(c) {
+  return sanitizeNumber(c.ok) + sanitizeNumber(c.notOk) + sanitizeNumber(c.insufficient);
+}
+
+function tierLabelVi(tier) {
+  const g = tierGroup(tier);
+  if (g === 'xaphuong') return 'Cấp xã / phường';
+  if (g === 'phong') return 'Phòng nghiệp vụ';
+  return 'Tòa án / Viện kiểm sát / Quân đội / Khác';
+}
+
+function exportReportCSV() {
+  const periodType = document.getElementById('r-type').value || 'month';
+  const periodLabel = periodType === 'week' ? 'Tuần' : periodType === 'year' ? 'Năm' : 'Tháng / Khoảng mốc';
+  const from = document.getElementById('r-from').value || '';
+  const to = document.getElementById('r-to').value || '';
+  const tier = document.getElementById('r-tier').value || '';
+  const tierText = document.getElementById('r-tier').selectedOptions?.[0]?.textContent || 'Tất cả';
+
+  const list = getReportFilteredCases(from, to, tier).sort((a, b) => sanitizeNumber(a.stt) - sanitizeNumber(b.stt));
+  const totalCols = 21;
+  const padRow = arr => {
+    const row = arr.slice(0, totalCols);
+    while (row.length < totalCols) row.push('');
+    return row;
+  };
+
+  const rows = [];
+  rows.push(padRow([`BÁO CÁO KỲ: ${periodLabel}`, `Từ ngày: ${fmtDate(from) || 'Tất cả'}`, `Đến ngày: ${fmtDate(to) || 'Tất cả'}`, `Phân cấp: ${tierText}`]));
+  rows.push(padRow([]));
+  rows.push(padRow([
+    'STT', 'Lĩnh vực', 'CQTC, số QĐTC, ngày', 'Cấp ĐTV thụ lý', 'Số lượng yêu cầu', 'Số vụ giám định', 'Nội dung vụ việc',
+    'GĐV 1', 'GĐV 2', 'GĐV 3', 'Trợ lý 1', 'Trợ lý 2', 'Trợ lý 3',
+    'Ngày tiếp nhận', 'Thời hạn giám định', 'Ngày hoàn thành', 'Số ngày xử lý',
+    'Khẳng định đúng', 'Khẳng định không đúng', 'Không đủ cơ sở', 'Mức độ cảnh báo'
+  ]));
+
+  list.forEach(c => {
+    rows.push(padRow([
+      sanitizeNumber(c.stt),
+      c.field,
+      c.cqtc,
+      c.tier,
+      sanitizeNumber(c.reqCount),
+      c.caseNo,
+      c.content,
+      c.gdv1,
+      c.gdv2,
+      c.gdv3,
+      c.tl1,
+      c.tl2,
+      c.tl3,
+      fmtDate(c.received),
+      fmtDate(c.deadline) || 'Không',
+      fmtDate(c.completed),
+      calcDays(c),
+      sanitizeNumber(c.ok),
+      sanitizeNumber(c.notOk),
+      sanitizeNumber(c.insufficient),
+      alertInfo(c).label
+    ]));
+  });
+
+  rows.push(padRow(['BẢNG TỔNG HỢP THEO TỪNG LĨNH VỰC']));
+  rows.push(padRow(['Lĩnh vực', 'Số vụ tiếp nhận', 'Số vụ hoàn thành', 'Tổng YC hoàn thành', 'Khẳng định đúng', 'Khẳng định không đúng', 'Không đủ cơ sở']));
+  const fields = ['Tài liệu', 'Đường vân', 'Số khung số máy', 'Hóa học', 'Sinh học', 'Khác'];
+  const fieldSet = new Set([...fields, ...list.map(c => c.field).filter(Boolean)]);
+  let sumFieldCases = 0, sumFieldDone = 0, sumFieldReq = 0, sumFieldOk = 0, sumFieldNo = 0, sumFieldIns = 0;
+  [...fieldSet].forEach(f => {
+    const sub = list.filter(c => c.field === f);
+    if (!sub.length && !fields.includes(f)) return;
+    const done = sub.filter(c => c.completed).length;
+    const req = sub.reduce((s, c) => s + calcCompletedReqTotal(c), 0);
+    const ok = sub.reduce((s, c) => s + sanitizeNumber(c.ok), 0);
+    const no = sub.reduce((s, c) => s + sanitizeNumber(c.notOk), 0);
+    const ins = sub.reduce((s, c) => s + sanitizeNumber(c.insufficient), 0);
+    sumFieldCases += sub.length; sumFieldDone += done; sumFieldReq += req; sumFieldOk += ok; sumFieldNo += no; sumFieldIns += ins;
+    rows.push(padRow([f, sub.length, done, req, ok, no, ins]));
+  });
+  rows.push(padRow(['TỔNG CỘNG', sumFieldCases, sumFieldDone, sumFieldReq, sumFieldOk, sumFieldNo, sumFieldIns]));
+
+  rows.push(padRow([]));
+  rows.push(padRow(['BẢNG TỔNG HỢP THEO 3 NHÓM PHÂN CẤP ĐIỀU TRA VIÊN']));
+  rows.push(padRow(['Phân cấp', 'Số vụ tiếp nhận', 'Số vụ hoàn thành', 'Tổng YC hoàn thành', 'Khẳng định đúng', 'Khẳng định không đúng', 'Không đủ cơ sở']));
+  const tierGroups = [
+    ['xaphuong', 'Cấp xã / phường'],
+    ['phong', 'Phòng nghiệp vụ'],
+    ['khac', 'Tòa án / Viện kiểm sát / Quân đội / Khác']
+  ];
+  let sumTierCases = 0, sumTierDone = 0, sumTierReq = 0, sumTierOk = 0, sumTierNo = 0, sumTierIns = 0;
+  tierGroups.forEach(([key, label]) => {
+    const sub = list.filter(c => tierGroup(c.tier) === key);
+    const done = sub.filter(c => c.completed).length;
+    const req = sub.reduce((s, c) => s + calcCompletedReqTotal(c), 0);
+    const ok = sub.reduce((s, c) => s + sanitizeNumber(c.ok), 0);
+    const no = sub.reduce((s, c) => s + sanitizeNumber(c.notOk), 0);
+    const ins = sub.reduce((s, c) => s + sanitizeNumber(c.insufficient), 0);
+    sumTierCases += sub.length; sumTierDone += done; sumTierReq += req; sumTierOk += ok; sumTierNo += no; sumTierIns += ins;
+    rows.push(padRow([label, sub.length, done, req, ok, no, ins]));
+  });
+  rows.push(padRow(['TỔNG CỘNG', sumTierCases, sumTierDone, sumTierReq, sumTierOk, sumTierNo, sumTierIns]));
+
+  downloadCSV(rows, `bao-cao-${periodType}-${from || 'all'}-den-${to || 'all'}.csv`);
+}
+
+function exportPeriodCSV(period) {
+  document.getElementById('r-type').value = period;
+  applyReportPeriodPreset();
+  exportReportCSV();
+}
     function resetSampleData() { if(!confirm('Nạp lại dữ liệu mẫu?'))return; cases=clone(SAMPLE_DATA); saveLocal(); renderAll(); }
     restoreSession();
   </script>
