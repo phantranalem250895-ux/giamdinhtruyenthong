@@ -75,31 +75,22 @@
       <p>Đăng nhập để theo dõi &amp; cập nhật kết quả vụ việc</p>
       <div id="login-error" class="err-msg"></div>
       <form id="login-form" onsubmit="handleLogin(event)">
-        <div style="margin-bottom:10px;">
-          <label>Tên đăng nhập</label>
-          <input id="l-user" required placeholder="VD: admin, thottx.pc09, tungph.pc09..." autocomplete="username" />
-        </div>
-        <div style="margin-bottom:14px;">
-          <label>Mật khẩu</label>
-          <input id="l-pass" type="password" required placeholder="Mặc định: 123456" autocomplete="current-password" />
-        </div>
+        <div style="margin-bottom:10px;"><label>Tên đăng nhập</label><input id="l-user" required autocomplete="username" /></div>
+        <div style="margin-bottom:14px;"><label>Mật khẩu</label><input id="l-pass" type="password" required autocomplete="current-password" /></div>
         <button id="btn-login" type="submit" class="btn-dark" style="width:100%;justify-content:center;padding:10px;font-size:13px;">Đăng nhập</button>
         <button type="button" onclick="resetAuthStorage()" class="btn-light" style="width:100%;justify-content:center;padding:7px;font-size:11.5px;margin-top:8px;">Khôi phục tài khoản mặc định (admin / 123456)</button>
       </form>
       <div class="login-hint">
         <strong>Tài khoản mặc định (mật khẩu: <code>123456</code>):</strong><br/>
         - Quản trị: <strong>admin</strong><br/>
-        - Cán bộ: chỉ xem &amp; cập nhật hoàn thành vụ đứng tên mình (<code>ten + chu_cai_dau_ho_ten_dem + .pc09</code>)
+        - Cán bộ: tự sinh <code>ten + chu_cai_dau_ho_ten_dem + .pc09</code>
       </div>
     </div>
   </div>
 
   <div id="app" style="display:none;">
     <header>
-      <div>
-        <h1>GIÁM ĐỊNH TRUYỀN THỐNG</h1>
-        <p id="header-sub">Hệ thống theo dõi, phân quyền cán bộ &amp; xuất báo cáo Tuần / Tháng / Năm</p>
-      </div>
+      <div><h1>GIÁM ĐỊNH TRUYỀN THỐNG</h1><p id="header-sub"></p></div>
       <div class="toolbar no-print">
         <span class="user-pill" id="user-badge"></span>
         <button type="button" class="primary admin-only" onclick="openForm()">+ Thêm vụ việc</button>
@@ -125,16 +116,16 @@
         <div class="card no-print">
           <h2>Bộ lọc &amp; tìm kiếm</h2>
           <div class="filters">
-            <div><label>Từ khóa</label><input id="f-keyword" oninput="renderAll()" placeholder="VD: 1/TL, Lừa đảo, Tùng..." /></div>
+            <div><label>Từ khóa</label><input id="f-keyword" oninput="renderAll()" /></div>
             <div><label>Lĩnh vực</label><select id="f-field" onchange="renderAll()"><option value="">Tất cả</option><option>Tài liệu</option><option>Đường vân</option><option>Số khung số máy</option><option>Hóa học</option><option>Sinh học</option><option>Khác</option></select></div>
             <div><label>Phân cấp ĐTV thụ lý</label><select id="f-tier" onchange="renderAll()"><option value="">Tất cả phân cấp</option><option value="xaphuong">Cấp xã / phường</option><option value="phong">Phòng nghiệp vụ (PC...)</option><option value="khac">Tòa án / VKS / Quân đội / Khác</option></select></div>
             <div><label>Mức độ cảnh báo</label><select id="f-alert" onchange="renderAll()"><option value="">Tất cả</option><option value="Hoàn thành">Hoàn thành</option><option value="Cảnh báo">Cảnh báo</option><option value="Chưa hoàn thành">Chưa hoàn thành</option></select></div>
             <div class="admin-only"><label>Cán bộ tham gia</label><select id="f-staff" onchange="renderAll()"><option value="">Tất cả cán bộ</option></select></div>
-            <div><label>Từ STT</label><input type="number" id="f-from-stt" min="1" oninput="renderAll()" placeholder="VD: 6" /></div>
+            <div><label>Từ STT</label><input type="number" id="f-from-stt" min="1" oninput="renderAll()" /></div>
           </div>
         </div>
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <h2 style="margin:0;">Bảng theo dõi giám định truyền thống</h2>
             <span class="muted" id="next-stt-hint"></span>
           </div>
@@ -158,11 +149,11 @@
         <div class="card no-print">
           <h2>Thiết lập kỳ báo cáo &amp; cột mốc tiếp nối</h2>
           <div class="filters">
-            <div><label>Loại kỳ</label><select id="r-type" onchange="applyReportPeriodPreset()"><option value="month">Tháng / Khoảng mốc</option><option value="week">Tuần (7 ngày gần nhất)</option><option value="year">Năm (2027)</option></select></div>
+            <div><label>Loại kỳ</label><select id="r-type" onchange="applyReportPeriodPreset()"><option value="month">Tháng</option><option value="week">Tuần</option><option value="year">Năm</option></select></div>
             <div><label>Từ ngày</label><input type="date" id="r-from" value="2027-01-01" onchange="renderReport()" /></div>
             <div><label>Đến ngày</label><input type="date" id="r-to" value="2027-12-31" onchange="renderReport()" /></div>
             <div><label>Phân cấp ĐTV</label><select id="r-tier" onchange="renderReport()"><option value="">Tất cả phân cấp</option><option value="xaphuong">Cấp xã / phường</option><option value="phong">Phòng nghiệp vụ (PC...)</option><option value="khac">Tòa án / VKS / Quân đội / Khác</option></select></div>
-            <div class="admin-only"><label>Ghi chú cột mốc</label><input id="m-note" placeholder="VD: Chốt kỳ 2027" /></div>
+            <div class="admin-only"><label>Ghi chú cột mốc</label><input id="m-note" /></div>
             <div class="admin-only"><button type="button" class="btn-dark" style="width:100%" onclick="saveMilestone()">Lưu cột mốc báo cáo</button></div>
           </div>
           <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
@@ -190,8 +181,8 @@
           <div class="card">
             <h2>Thêm / cập nhật tài khoản cán bộ</h2>
             <form onsubmit="saveUser(event)" class="form-grid" style="grid-template-columns:1fr;">
-              <div><label>Họ và tên đầy đủ</label><input id="u-name" required oninput="previewAccount()" placeholder="VD: Phan Huy Tùng" /></div>
-              <div><label>Tên đăng nhập</label><input id="u-username" required placeholder="VD: tungph.pc09" /></div>
+              <div><label>Họ và tên đầy đủ</label><input id="u-name" required oninput="previewAccount()" /></div>
+              <div><label>Tên đăng nhập</label><input id="u-username" required /></div>
               <div><label>Mật khẩu</label><input id="u-pass" required value="123456" /></div>
               <div><label>Vai trò</label><select id="u-role"><option value="staff">Cán bộ</option><option value="admin">Quản trị</option></select></div>
               <div><button type="submit" class="btn-dark" style="width:100%;">Lưu tài khoản</button></div>
@@ -199,12 +190,7 @@
           </div>
           <div class="card">
             <h2>Danh sách tài khoản hiện có</h2>
-            <div class="table-wrap" style="max-height:420px;">
-              <table class="report-table">
-                <thead><tr><th>Tên đăng nhập</th><th>Họ và tên</th><th>Vai trò</th><th>Mật khẩu</th><th>Thao tác</th></tr></thead>
-                <tbody id="tbody-users"></tbody>
-              </table>
-            </div>
+            <div class="table-wrap" style="max-height:420px;"><table class="report-table"><thead><tr><th>Tên đăng nhập</th><th>Họ và tên</th><th>Vai trò</th><th>Mật khẩu</th><th>Thao tác</th></tr></thead><tbody id="tbody-users"></tbody></table></div>
           </div>
         </div>
       </section>
@@ -213,10 +199,7 @@
 
   <div class="modal-backdrop" id="modal">
     <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <h2 id="modal-title" style="margin:0;color:var(--primary);">Thêm vụ việc</h2>
-        <button type="button" class="btn-light" onclick="closeModal()">Đóng</button>
-      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><h2 id="modal-title" style="margin:0;color:var(--primary);">Thêm vụ việc</h2><button type="button" class="btn-light" onclick="closeModal()">Đóng</button></div>
       <form id="case-form" onsubmit="submitCase(event)">
         <input type="hidden" id="c-id" />
         <div class="form-grid">
@@ -226,8 +209,8 @@
           <div><label>Cấp Điều tra viên thụ lý</label><input id="c-tier" required /></div>
           <div><label>Số vụ giám định</label><input id="c-caseNo" required /></div>
           <div><label>Số lượng yêu cầu</label><input type="number" id="c-reqCount" min="0" value="0" /></div>
-          <div><label>GĐV 1</label><input id="c-gdv1" placeholder="VD: Trần Thị Xuân Thọ" /></div>
-          <div><label>GĐV 2</label><input id="c-gdv2" placeholder="VD: Phan Huy Tùng" /></div>
+          <div><label>GĐV 1</label><input id="c-gdv1" /></div>
+          <div><label>GĐV 2</label><input id="c-gdv2" /></div>
           <div><label>GĐV 3</label><input id="c-gdv3" /></div>
           <div><label>Trợ lý 1</label><input id="c-tl1" /></div>
           <div><label>Trợ lý 2</label><input id="c-tl2" /></div>
@@ -240,20 +223,14 @@
           <div><label>Không đủ cơ sở</label><input type="number" id="c-insufficient" min="0" value="0" /></div>
         </div>
         <div style="margin-top:10px;"><label>Nội dung vụ việc</label><textarea id="c-content" required></textarea></div>
-        <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px;">
-          <button type="button" class="btn-light" onclick="closeModal()">Hủy</button>
-          <button type="submit" class="btn-dark">Lưu vụ việc</button>
-        </div>
+        <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn-light" onclick="closeModal()">Hủy</button><button type="submit" class="btn-dark">Lưu vụ việc</button></div>
       </form>
     </div>
   </div>
 
   <div class="modal-backdrop" id="complete-modal">
     <div class="modal sm">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h2 style="margin:0;color:var(--primary);">Cập nhật tình trạng hoàn thành</h2>
-        <button type="button" class="btn-light" onclick="closeCompleteModal()">Đóng</button>
-      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h2 style="margin:0;color:var(--primary);">Cập nhật tình trạng hoàn thành</h2><button type="button" class="btn-light" onclick="closeCompleteModal()">Đóng</button></div>
       <p class="muted" id="cm-info" style="margin-top:0;"></p>
       <form onsubmit="submitComplete(event)">
         <input type="hidden" id="cm-id" />
@@ -263,105 +240,42 @@
           <div><label>KĐ không đúng</label><input type="number" id="cm-notOk" min="0" value="0" /></div>
           <div><label>Không đủ CS</label><input type="number" id="cm-insufficient" min="0" value="0" /></div>
         </div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
-          <button type="button" class="btn-light" onclick="closeCompleteModal()">Hủy</button>
-          <button type="submit" class="btn-dark">Lưu hoàn thành</button>
-        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;"><button type="button" class="btn-light" onclick="closeCompleteModal()">Hủy</button><button type="submit" class="btn-dark">Lưu hoàn thành</button></div>
       </form>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'giam_dinh_truyen_thong_v1';
-    const MILESTONE_KEY = 'giam_dinh_truyen_thong_milestones_v1';
-    const USERS_KEY = 'giam_dinh_truyen_thong_users_v5';
-    const SESSION_KEY = 'giam_dinh_truyen_thong_session_v5';
+    const STORAGE_KEY = 'giam_dinh_truyen_thong_v2';
+    const MILESTONE_KEY = 'giam_dinh_truyen_thong_milestones_v2';
+    const USERS_KEY = 'giam_dinh_truyen_thong_users_v6';
+    const SESSION_KEY = 'giam_dinh_truyen_thong_session_v6';
     const FIELD_SUFFIX = { 'Tài liệu': 'TL', 'Đường vân': 'ĐV', 'Số khung số máy': 'SKSM', 'Hóa học': 'HH', 'Sinh học': 'SH', 'Khác': 'KTS' };
-    const SAMPLE_DATA = [
-      { id: '1', stt: 1, field: 'Tài liệu', cqtc: 'PC02, 123/QĐ-CSHS, 12/12/2026', tier: 'PC02', caseNo: '1/TL', reqCount: 5, content: 'Lừa đảo chiếm đoạt tài sản', gdv1: 'Trần Thị Xuân Thọ', gdv2: 'Minh Hoàng', gdv3: '', tl1: 'Hiền', tl2: 'Sơn', tl3: '', received: '2026-12-12', deadline: '2026-12-30', completed: '2026-12-24', ok: 3, notOk: 1, insufficient: 1 }
-    ];
+    const SAMPLE_DATA = [{ id: '1', stt: 1, field: 'Tài liệu', cqtc: 'PC02, 123/QĐ-CSHS, 12/12/2026', tier: 'PC02', caseNo: '1/TL', reqCount: 5, content: 'Lừa đảo chiếm đoạt tài sản', gdv1: 'Trần Thị Xuân Thọ', gdv2: 'Minh Hoàng', gdv3: '', tl1: 'Hiền', tl2: 'Sơn', tl3: '', received: '2026-12-12', deadline: '2026-12-30', completed: '2026-12-24', ok: 3, notOk: 1, insufficient: 1 }];
 
     const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     const clone = o => JSON.parse(JSON.stringify(o));
     const safeGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
     const safeSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } };
     const stripDiacritics = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
+    const normName = s => stripDiacritics(s).toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    const sanitizeNumber = v => { if (typeof v === 'number') return Number.isFinite(v) ? Math.max(0, Math.round(v)) : 0; const s = String(v ?? '').trim(); if (!s || /^\d{4}-\d{2}-\d{2}T/.test(s)) return 0; const n = Number(s.replace(/,/g, '')); return Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0; };
+    const toYMD = s => { if (!s) return ''; const str = String(s).trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str; const d = new Date(str); if (!isNaN(d)) return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; return ''; };
+    const parseDate = s => { const ymd = toYMD(s); if (!ymd) return null; const d = new Date(ymd + 'T00:00:00'); return isNaN(d) ? null : d; };
+    const fmtDate = s => { const ymd = toYMD(s); if (!ymd) return ''; const [y,m,d] = ymd.split('-'); return `${d}/${m}/${y}`; };
+    const calcDays = item => { const r = parseDate(item.received), c = parseDate(item.completed); return (!r || !c) ? '' : Math.round((c - r) / 86400000); };
+    const calcReqTotal = item => { const sum = sanitizeNumber(item.ok)+sanitizeNumber(item.notOk)+sanitizeNumber(item.insufficient); return sum > 0 ? sum : sanitizeNumber(item.reqCount); };
+    const normalizeCase = item => ({ ...item, stt: sanitizeNumber(item.stt)||1, reqCount: sanitizeNumber(item.reqCount), received: toYMD(item.received), deadline: toYMD(item.deadline), completed: toYMD(item.completed), ok: sanitizeNumber(item.ok), notOk: sanitizeNumber(item.notOk), insufficient: sanitizeNumber(item.insufficient) });
 
-    const sanitizeNumber = v => {
-      if (typeof v === 'number') return Number.isFinite(v) ? Math.max(0, Math.round(v)) : 0;
-      const str = String(v ?? '').trim();
-      if (!str) return 0;
-      if (/^\d{4}-\d{2}-\d{2}T/.test(str)) return 0;
-      const n = Number(str.replace(/,/g, ''));
-      return Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0;
-    };
-
-    const toYMD = s => {
-      if (!s) return '';
-      const str = String(s).trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
-      const d = new Date(str);
-      if (!isNaN(d)) {
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, '0');
-        const day = String(d.getDate()).padStart(2, '0');
-        return `${y}-${m}-${day}`;
-      }
-      return str;
-    };
-    const parseDate = s => {
-      const ymd = toYMD(s);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return null;
-      const d = new Date(ymd + 'T00:00:00');
-      return isNaN(d) ? null : d;
-    };
-    const fmtDate = s => {
-      const ymd = toYMD(s);
-      if (!ymd) return '';
-      const parts = ymd.split('-');
-      return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : ymd;
-    };
-    const calcDays = item => {
-      const r = parseDate(item.received), c = parseDate(item.completed);
-      return (!r || !c) ? '' : Math.round((c - r) / 86400000);
-    };
-    const calcReqTotal = item => {
-      const sum = sanitizeNumber(item.ok) + sanitizeNumber(item.notOk) + sanitizeNumber(item.insufficient);
-      return sum > 0 ? sum : sanitizeNumber(item.reqCount);
-    };
-
-    function normalizeCaseRecord(item) {
-      return {
-        ...item,
-        stt: sanitizeNumber(item.stt) || 1,
-        reqCount: sanitizeNumber(item.reqCount),
-        received: toYMD(item.received),
-        deadline: toYMD(item.deadline),
-        completed: toYMD(item.completed),
-        ok: sanitizeNumber(item.ok),
-        notOk: sanitizeNumber(item.notOk),
-        insufficient: sanitizeNumber(item.insufficient)
-      };
-    }
-
-    function showLoginError(msg) {
-      const el = document.getElementById('login-error');
-      if (!el) return;
-      el.textContent = msg;
-      el.style.display = msg ? 'block' : 'none';
-    }
-
+    function showLoginError(msg) { const el = document.getElementById('login-error'); el.textContent = msg; el.style.display = msg ? 'block' : 'none'; }
     function buildPC09Username(fullName, existingList = []) {
-      const parts = stripDiacritics(fullName).toLowerCase().replace(/[^a-z0-9\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
+      const parts = normName(fullName).split(' ').filter(Boolean);
       if (!parts.length) return '';
-      const base = parts.length === 1 ? `${parts[0]}.pc09` : `${parts[parts.length - 1]}${parts.slice(0, -1).map(p => p[0]).join('')}.pc09`;
+      const base = parts.length === 1 ? `${parts[0]}.pc09` : `${parts[parts.length-1]}${parts.slice(0,-1).map(p=>p[0]).join('')}.pc09`;
       const taken = new Set(existingList.map(u => String(u.username || '').toLowerCase()));
       if (!taken.has(base)) return base;
-      let i = 1;
-      while (taken.has(`${base}.${i}`)) i++;
-      return `${base}.${i}`;
+      let i = 1; while (taken.has(`${base}.${i}`)) i++; return `${base}.${i}`;
     }
-
     function createDefaultUsers() {
       const list = [{ username: 'admin', name: 'Quản trị (Chỉ huy)', pass: '123456', role: 'admin' }];
       const names = new Set();
@@ -369,175 +283,90 @@
       names.forEach(n => { const u = buildPC09Username(n, list); if (u) list.push({ username: u, name: n, pass: '123456', role: 'staff' }); });
       return list;
     }
-
     function ensureStaffAccountsFromCases(caseList) {
       let added = false;
       (caseList || []).forEach(c => {
-        [c.gdv1, c.gdv2, c.gdv3, c.tl1, c.tl2, c.tl3].forEach(rawName => {
-          const name = String(rawName || '').trim();
-          if (!name) return;
-          const norm = stripDiacritics(name).toLowerCase();
-          const exists = users.some(u => stripDiacritics(u.name).toLowerCase() === norm);
-          if (!exists) {
-            const username = buildPC09Username(name, users);
-            if (username) {
-              users.push({ username, name, pass: '123456', role: 'staff' });
-              added = true;
-            }
-          }
+        [c.gdv1,c.gdv2,c.gdv3,c.tl1,c.tl2,c.tl3].forEach(raw => {
+          const name = String(raw || '').trim();
+          const norm = normName(name);
+          if (!norm || users.some(u => normName(u.name) === norm)) return;
+          const username = buildPC09Username(name, users);
+          if (username) { users.push({ username, name, pass: '123456', role: 'staff' }); added = true; }
         });
       });
       return added;
     }
 
-    let cases = (() => {
-      try {
-        const p = JSON.parse(safeGet(STORAGE_KEY) || 'null');
-        return Array.isArray(p) ? p.map(normalizeCaseRecord) : clone(SAMPLE_DATA);
-      } catch { return clone(SAMPLE_DATA); }
-    })();
-    let milestones = (() => { try { const p = JSON.parse(safeGet(MILESTONE_KEY) || '[]'); return Array.isArray(p) ? p : []; } catch { return []; } })();
-    let users = (() => { try { const p = JSON.parse(safeGet(USERS_KEY) || 'null'); return Array.isArray(p) && p.length ? p : createDefaultUsers(); } catch { return createDefaultUsers(); } })();
+    let cases = (() => { try { const p = JSON.parse(safeGet(STORAGE_KEY)||'null'); return Array.isArray(p) ? p.map(normalizeCase) : clone(SAMPLE_DATA); } catch { return clone(SAMPLE_DATA); } })();
+    let milestones = (() => { try { const p = JSON.parse(safeGet(MILESTONE_KEY)||'[]'); return Array.isArray(p) ? p : []; } catch { return []; } })();
+    let users = (() => { try { const p = JSON.parse(safeGet(USERS_KEY)||'null'); return Array.isArray(p)&&p.length ? p : createDefaultUsers(); } catch { return createDefaultUsers(); } })();
     let currentUser = null;
 
-    function saveLocal() {
-      safeSet(STORAGE_KEY, JSON.stringify(cases));
-      safeSet(MILESTONE_KEY, JSON.stringify(milestones));
-      safeSet(USERS_KEY, JSON.stringify(users));
-    }
+    function saveLocal() { safeSet(STORAGE_KEY, JSON.stringify(cases)); safeSet(MILESTONE_KEY, JSON.stringify(milestones)); safeSet(USERS_KEY, JSON.stringify(users)); }
+    function resetAuthStorage() { try { localStorage.removeItem(USERS_KEY); sessionStorage.removeItem(SESSION_KEY); } catch {} users = createDefaultUsers(); ensureStaffAccountsFromCases(cases); saveLocal(); currentUser = null; if (window.setApiAuth) window.setApiAuth('', ''); showLoginError('Đã khôi phục admin / 123456.'); applyAuthUI(); }
 
-    function resetAuthStorage() {
-      try { localStorage.removeItem(USERS_KEY); sessionStorage.removeItem(SESSION_KEY); } catch {}
-      users = createDefaultUsers();
-      ensureStaffAccountsFromCases(cases);
-      saveLocal();
-      currentUser = null;
-      if (typeof window.setApiAuth === 'function') window.setApiAuth('', '');
-      showLoginError('Đã khôi phục tài khoản mặc định: admin / 123456.');
-      applyAuthUI();
-    }
-
-    function handleLogin(e) {
+    async function handleLogin(e) {
       if (e && e.preventDefault) e.preventDefault();
       const un = (document.getElementById('l-user').value || '').trim().toLowerCase();
       const pw = (document.getElementById('l-pass').value || '').trim();
-      let found = users.find(u => String(u.username || '').toLowerCase() === un && String(u.pass || '') === pw);
-      if (!found && un === 'admin' && pw === '123456') {
-        found = { username: 'admin', name: 'Quản trị (Chỉ huy)', pass: '123456', role: 'admin' };
-        users.unshift(found);
-        saveLocal();
-      }
+      let found = users.find(u => u.username === un && u.pass === pw);
+      if (!found && un === 'admin' && pw === '123456') found = { username: 'admin', name: 'Quản trị (Chỉ huy)', pass: '123456', role: 'admin' };
       if (!found) { showLoginError('Sai tên đăng nhập hoặc mật khẩu.'); return; }
       showLoginError('');
       currentUser = found;
-      if (typeof window.setApiAuth === 'function') window.setApiAuth(found.username, found.pass || '');
+      if (window.setApiAuth) window.setApiAuth(found.username, found.pass || '');
       try { sessionStorage.setItem(SESSION_KEY, found.username); } catch {}
       document.getElementById('l-pass').value = '';
       applyAuthUI();
-      if (typeof window.refreshFromSheet === 'function') {
-        window.refreshFromSheet().catch(err => console.warn('Bootstrap loi:', err));
+      if (window.refreshFromSheet) {
+        try { await window.refreshFromSheet(); } catch (err) { console.warn('Bootstrap:', err); }
       }
     }
-
-    function logout() {
-      currentUser = null;
-      if (typeof window.setApiAuth === 'function') window.setApiAuth('', '');
-      try { sessionStorage.removeItem(SESSION_KEY); } catch {}
-      applyAuthUI();
-    }
-
+    function logout() { currentUser = null; if (window.setApiAuth) window.setApiAuth('', ''); try { sessionStorage.removeItem(SESSION_KEY); } catch {} applyAuthUI(); }
     function restoreSession() {
-      try {
-        const uName = sessionStorage.getItem(SESSION_KEY);
-        if (uName) currentUser = users.find(u => u.username === uName) || null;
-      } catch {}
-      if (currentUser && typeof window.setApiAuth === 'function') {
-        window.setApiAuth(currentUser.username, currentUser.pass || '');
-      }
+      try { const u = sessionStorage.getItem(SESSION_KEY); if (u) currentUser = users.find(x => x.username === u) || null; } catch {}
+      if (currentUser && window.setApiAuth) window.setApiAuth(currentUser.username, currentUser.pass || '');
       applyAuthUI();
-      if (currentUser && typeof window.refreshFromSheet === 'function') {
-        window.refreshFromSheet().catch(err => console.warn('Bootstrap loi:', err));
-      }
+      if (currentUser && window.refreshFromSheet) window.refreshFromSheet().catch(() => {});
     }
-
     function applyAuthUI() {
-      const loggedIn = Boolean(currentUser);
-      document.getElementById('login-screen').style.display = loggedIn ? 'none' : 'flex';
-      document.getElementById('app').style.display = loggedIn ? 'block' : 'none';
-      if (!loggedIn) return;
+      const ok = Boolean(currentUser);
+      document.getElementById('login-screen').style.display = ok ? 'none' : 'flex';
+      document.getElementById('app').style.display = ok ? 'block' : 'none';
+      if (!ok) return;
       const isAdmin = currentUser.role === 'admin';
       document.getElementById('user-badge').textContent = `${currentUser.name} (${currentUser.username})`;
-      document.getElementById('header-sub').textContent = isAdmin
-        ? 'Quản trị: toàn quyền quản lý vụ việc, tài khoản & báo cáo'
-        : 'Cán bộ: chỉ xem & cập nhật tình trạng hoàn thành các vụ việc đứng tên mình';
+      document.getElementById('header-sub').textContent = isAdmin ? 'Quản trị: toàn quyền quản lý' : 'Cán bộ: chỉ xem & cập nhật hoàn thành vụ đứng tên mình';
       document.querySelectorAll('.admin-only').forEach(el => { el.style.display = isAdmin ? '' : 'none'; });
       renderAll();
     }
-
     function switchTab(tab) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      ['list','report','staff','users'].forEach(t => {
-        const sec = document.getElementById('tab-' + t);
-        if (sec) sec.style.display = t === tab ? 'block' : 'none';
-      });
+      ['list','report','staff','users'].forEach(t => { document.getElementById('tab-'+t).style.display = t===tab ? 'block' : 'none'; });
       if (tab === 'report') renderReport();
       if (tab === 'staff') renderStaff();
       if (tab === 'users') renderUsers();
     }
-
-    function tierGroup(tier) {
-      const s = stripDiacritics(tier).toLowerCase();
-      if (s.includes('xa') || s.includes('phuong') || s.startsWith('cax') || s.startsWith('cap')) return 'xaphuong';
-      if (s.startsWith('pc') || s.includes('phong')) return 'phong';
-      return 'khac';
-    }
-
-    function alertInfo(item) {
-      if (item.completed) return { label: 'Hoàn thành', cls: 'b-ok' };
-      const dl = parseDate(item.deadline);
-      if (dl && dl < new Date(new Date().toDateString())) return { label: 'Cảnh báo', cls: 'b-warn' };
-      return { label: 'Chưa hoàn thành', cls: 'b-todo' };
-    }
-
-    function getNextCaseNo(field) {
-      const suffix = FIELD_SUFFIX[field] || 'GD';
-      let maxNum = 0;
-      cases.forEach(c => {
-        if (c.field !== field) return;
-        const m = String(c.caseNo || '').trim().match(/^(\d+)\s*\//);
-        if (m && Number(m[1]) > maxNum) maxNum = Number(m[1]);
-      });
-      return `${maxNum + 1}/${suffix}`;
-    }
-    function autoFillCaseNo() {
-      if (!document.getElementById('c-id').value) {
-        document.getElementById('c-caseNo').value = getNextCaseNo(document.getElementById('c-field').value);
-      }
-    }
-
-    function openForm(id = '') {
-      const item = id ? cases.find(c => String(c.id) === String(id)) : null;
+    function tierGroup(tier) { const s = stripDiacritics(tier).toLowerCase(); if (s.includes('xa')||s.includes('phuong')||s.startsWith('cax')) return 'xaphuong'; if (s.startsWith('pc')||s.includes('phong')) return 'phong'; return 'khac'; }
+    function alertInfo(item) { if (item.completed) return { label: 'Hoàn thành', cls: 'b-ok' }; const dl = parseDate(item.deadline); if (dl && dl < new Date(new Date().toDateString())) return { label: 'Cảnh báo', cls: 'b-warn' }; return { label: 'Chưa hoàn thành', cls: 'b-todo' }; }
+    function getNextCaseNo(field) { const suf = FIELD_SUFFIX[field]||'GD'; let max = 0; cases.forEach(c => { if (c.field===field) { const m = String(c.caseNo||'').match(/^(\d+)\s*\//); if (m && Number(m[1])>max) max = Number(m[1]); } }); return `${max+1}/${suf}`; }
+    function autoFillCaseNo() { if (!document.getElementById('c-id').value) document.getElementById('c-caseNo').value = getNextCaseNo(document.getElementById('c-field').value); }
+    function openForm(id='') {
+      const item = id ? cases.find(c => String(c.id)===String(id)) : null;
       document.getElementById('modal-title').textContent = item ? 'Sửa vụ việc' : 'Thêm vụ việc';
-      document.getElementById('c-id').value = item ? item.id : '';
-      document.getElementById('c-stt').value = item ? sanitizeNumber(item.stt) : (cases.reduce((m, c) => Math.max(m, sanitizeNumber(c.stt)), 0) + 1);
-      document.getElementById('c-field').value = item ? item.field : 'Tài liệu';
-      document.getElementById('c-cqtc').value = item ? item.cqtc : '';
-      document.getElementById('c-tier').value = item ? item.tier : '';
-      document.getElementById('c-caseNo').value = item ? item.caseNo : getNextCaseNo('Tài liệu');
-      document.getElementById('c-reqCount').value = item ? sanitizeNumber(item.reqCount) : 0;
-      document.getElementById('c-gdv1').value = item ? item.gdv1 : '';
-      document.getElementById('c-gdv2').value = item ? item.gdv2 : '';
-      document.getElementById('c-gdv3').value = item ? item.gdv3 : '';
-      document.getElementById('c-tl1').value = item ? item.tl1 : '';
-      document.getElementById('c-tl2').value = item ? item.tl2 : '';
-      document.getElementById('c-tl3').value = item ? item.tl3 : '';
-      document.getElementById('c-received').value = item ? toYMD(item.received) : new Date().toISOString().slice(0,10);
-      document.getElementById('c-deadline').value = item ? toYMD(item.deadline) : '';
-      document.getElementById('c-completed').value = item ? toYMD(item.completed) : '';
-      document.getElementById('c-ok').value = item ? sanitizeNumber(item.ok) : 0;
-      document.getElementById('c-notOk').value = item ? sanitizeNumber(item.notOk) : 0;
-      document.getElementById('c-insufficient').value = item ? sanitizeNumber(item.insufficient) : 0;
-      document.getElementById('c-content').value = item ? item.content : '';
+      ['id','stt','field','cqtc','tier','caseNo','reqCount','gdv1','gdv2','gdv3','tl1','tl2','tl3','received','deadline','completed','ok','notOk','insufficient','content'].forEach(k => {
+        const el = document.getElementById('c-'+k);
+        if (!item) {
+          if (k==='stt') el.value = cases.reduce((m,c)=>Math.max(m,sanitizeNumber(c.stt)),0)+1;
+          else if (k==='field') el.value = 'Tài liệu';
+          else if (k==='caseNo') el.value = getNextCaseNo('Tài liệu');
+          else if (k==='received') el.value = new Date().toISOString().slice(0,10);
+          else if (['reqCount','ok','notOk','insufficient'].includes(k)) el.value = 0;
+          else el.value = '';
+        } else {
+          el.value = ['received','deadline','completed'].includes(k) ? toYMD(item[k]) : item[k];
+        }
+      });
       document.getElementById('modal').classList.add('open');
     }
     function closeModal() { document.getElementById('modal').classList.remove('open'); }
@@ -545,48 +374,29 @@
     async function submitCase(e) {
       e.preventDefault();
       const id = document.getElementById('c-id').value || String(Date.now());
-      const item = normalizeCaseRecord({
-        id,
-        stt: sanitizeNumber(document.getElementById('c-stt').value) || 1,
-        field: document.getElementById('c-field').value,
-        cqtc: document.getElementById('c-cqtc').value.trim(),
-        tier: document.getElementById('c-tier').value.trim(),
-        caseNo: document.getElementById('c-caseNo').value.trim(),
-        reqCount: sanitizeNumber(document.getElementById('c-reqCount').value),
-        gdv1: document.getElementById('c-gdv1').value.trim(),
-        gdv2: document.getElementById('c-gdv2').value.trim(),
-        gdv3: document.getElementById('c-gdv3').value.trim(),
-        tl1: document.getElementById('c-tl1').value.trim(),
-        tl2: document.getElementById('c-tl2').value.trim(),
-        tl3: document.getElementById('c-tl3').value.trim(),
-        received: toYMD(document.getElementById('c-received').value),
-        deadline: toYMD(document.getElementById('c-deadline').value),
-        completed: toYMD(document.getElementById('c-completed').value),
-        ok: sanitizeNumber(document.getElementById('c-ok').value),
-        notOk: sanitizeNumber(document.getElementById('c-notOk').value),
-        insufficient: sanitizeNumber(document.getElementById('c-insufficient').value),
-        content: document.getElementById('c-content').value.trim(),
-        updatedAt: new Date().toISOString()
+      const item = normalizeCase({
+        id, stt: document.getElementById('c-stt').value, field: document.getElementById('c-field').value,
+        cqtc: document.getElementById('c-cqtc').value.trim(), tier: document.getElementById('c-tier').value.trim(),
+        caseNo: document.getElementById('c-caseNo').value.trim(), reqCount: document.getElementById('c-reqCount').value,
+        gdv1: document.getElementById('c-gdv1').value.trim(), gdv2: document.getElementById('c-gdv2').value.trim(), gdv3: document.getElementById('c-gdv3').value.trim(),
+        tl1: document.getElementById('c-tl1').value.trim(), tl2: document.getElementById('c-tl2').value.trim(), tl3: document.getElementById('c-tl3').value.trim(),
+        received: document.getElementById('c-received').value, deadline: document.getElementById('c-deadline').value, completed: document.getElementById('c-completed').value,
+        ok: document.getElementById('c-ok').value, notOk: document.getElementById('c-notOk').value, insufficient: document.getElementById('c-insufficient').value,
+        content: document.getElementById('c-content').value.trim(), updatedAt: new Date().toISOString()
       });
       try {
-        if (typeof window.syncUpsertCase === 'function') await window.syncUpsertCase(item);
-        const idx = cases.findIndex(c => String(c.id) === String(id));
-        if (idx >= 0) cases[idx] = item; else cases.push(item);
-        const addedUsers = ensureStaffAccountsFromCases([item]);
+        if (window.syncUpsertCase) await window.syncUpsertCase(item);
+        const idx = cases.findIndex(c => String(c.id)===String(id));
+        if (idx>=0) cases[idx]=item; else cases.push(item);
+        const added = ensureStaffAccountsFromCases([item]);
         saveLocal();
-        if (addedUsers && typeof window.syncUsers === 'function') {
-          window.syncUsers(users).catch(err => console.warn('Dong bo users loi:', err));
-        }
-        closeModal();
-        renderAll();
-      } catch (err) {
-        alert('Chưa lưu được lên Google Sheets: ' + (err && err.message ? err.message : err));
-      }
+        if (added && window.syncUsers) window.syncUsers(users).catch(() => {});
+        closeModal(); renderAll();
+      } catch (err) { alert('Chưa lưu được lên Google Sheets: ' + (err.message || err)); }
     }
 
     function openCompleteModal(id) {
-      const item = cases.find(c => String(c.id) === String(id));
-      if (!item) return;
+      const item = cases.find(c => String(c.id)===String(id)); if (!item) return;
       document.getElementById('cm-id').value = item.id;
       document.getElementById('cm-info').textContent = `STT ${item.stt} - ${item.caseNo} (${item.content})`;
       document.getElementById('cm-completed').value = toYMD(item.completed);
@@ -596,312 +406,117 @@
       document.getElementById('complete-modal').classList.add('open');
     }
     function closeCompleteModal() { document.getElementById('complete-modal').classList.remove('open'); }
-
     async function submitComplete(e) {
       e.preventDefault();
-      const id = document.getElementById('cm-id').value;
-      const item = cases.find(c => String(c.id) === String(id));
-      if (!item) return;
-      const updated = normalizeCaseRecord({
-        ...item,
-        completed: toYMD(document.getElementById('cm-completed').value),
-        ok: sanitizeNumber(document.getElementById('cm-ok').value),
-        notOk: sanitizeNumber(document.getElementById('cm-notOk').value),
-        insufficient: sanitizeNumber(document.getElementById('cm-insufficient').value),
-        updatedAt: new Date().toISOString()
-      });
+      const item = cases.find(c => String(c.id)===String(document.getElementById('cm-id').value)); if (!item) return;
+      const updated = normalizeCase({ ...item, completed: document.getElementById('cm-completed').value, ok: document.getElementById('cm-ok').value, notOk: document.getElementById('cm-notOk').value, insufficient: document.getElementById('cm-insufficient').value, updatedAt: new Date().toISOString() });
       try {
-        if (typeof window.syncUpsertCase === 'function') await window.syncUpsertCase(updated);
-        Object.assign(item, updated);
-        saveLocal();
-        closeCompleteModal();
-        renderAll();
-      } catch (err) {
-        alert('Lỗi cập nhật hoàn thành: ' + (err && err.message ? err.message : err));
-      }
+        if (window.syncUpsertCase) await window.syncUpsertCase(updated);
+        Object.assign(item, updated); saveLocal(); closeCompleteModal(); renderAll();
+      } catch (err) { alert('Lỗi cập nhật hoàn thành: ' + (err.message || err)); }
     }
-
-    function deleteCase(id) {
-      if (!confirm('Xóa vụ việc này?')) return;
-      cases = cases.filter(c => String(c.id) !== String(id));
-      saveLocal();
-      renderAll();
-    }
+    function deleteCase(id) { if (!confirm('Xóa vụ việc này?')) return; cases = cases.filter(c => String(c.id)!==String(id)); saveLocal(); renderAll(); }
 
     function renderAll() {
       if (!currentUser) return;
       const isAdmin = currentUser.role === 'admin';
-      const kw = (document.getElementById('f-keyword').value || '').toLowerCase().trim();
-      const field = document.getElementById('f-field').value;
-      const tier = document.getElementById('f-tier').value;
-      const al = document.getElementById('f-alert').value;
-      const staffSel = document.getElementById('f-staff');
-      const fromStt = sanitizeNumber(document.getElementById('f-from-stt').value);
-
-      const names = new Set();
-      cases.forEach(c => [c.gdv1,c.gdv2,c.gdv3,c.tl1,c.tl2,c.tl3].forEach(n => n && names.add(n)));
+      const kw = (document.getElementById('f-keyword').value||'').toLowerCase().trim();
+      const field = document.getElementById('f-field').value, tier = document.getElementById('f-tier').value, al = document.getElementById('f-alert').value;
+      const staffSel = document.getElementById('f-staff'), fromStt = sanitizeNumber(document.getElementById('f-from-stt').value);
+      const names = new Set(); cases.forEach(c => [c.gdv1,c.gdv2,c.gdv3,c.tl1,c.tl2,c.tl3].forEach(n => n && names.add(n)));
       const curStaff = staffSel.value;
       staffSel.innerHTML = '<option value="">Tất cả cán bộ</option>' + [...names].sort().map(n => `<option${n===curStaff?' selected':''}>${esc(n)}</option>`).join('');
-
-      const target = stripDiacritics(currentUser.name).toLowerCase().trim();
+      const target = normName(currentUser.name);
       const visible = cases.filter(c => {
-        if (!isAdmin) {
-          const mine = [c.gdv1,c.gdv2,c.gdv3,c.tl1,c.tl2,c.tl3].some(n => stripDiacritics(n).toLowerCase().trim() === target);
-          if (!mine) return false;
-        }
-        if (field && c.field !== field) return false;
-        if (tier && tierGroup(c.tier) !== tier) return false;
-        if (al && alertInfo(c).label !== al) return false;
+        if (!isAdmin && ![c.gdv1,c.gdv2,c.gdv3,c.tl1,c.tl2,c.tl3].some(n => normName(n)===target)) return false;
+        if (field && c.field!==field) return false;
+        if (tier && tierGroup(c.tier)!==tier) return false;
+        if (al && alertInfo(c).label!==al) return false;
         if (isAdmin && staffSel.value && ![c.gdv1,c.gdv2,c.gdv3,c.tl1,c.tl2,c.tl3].includes(staffSel.value)) return false;
-        if (fromStt && sanitizeNumber(c.stt) < fromStt) return false;
+        if (fromStt && sanitizeNumber(c.stt)<fromStt) return false;
         if (kw && !JSON.stringify(c).toLowerCase().includes(kw)) return false;
         return true;
-      }).sort((a,b) => sanitizeNumber(a.stt) - sanitizeNumber(b.stt));
-
+      }).sort((a,b) => sanitizeNumber(a.stt)-sanitizeNumber(b.stt));
       const done = visible.filter(c => c.completed).length;
-      const warn = visible.filter(c => alertInfo(c).label === 'Cảnh báo').length;
-      const reqSum = visible.reduce((s,c) => s + calcReqTotal(c), 0);
       document.getElementById('kpi-list').innerHTML = `
         <div class="kpi"><div class="label">Vụ hiển thị</div><div class="val">${visible.length}</div></div>
         <div class="kpi"><div class="label">Hoàn thành</div><div class="val">${done}</div></div>
-        <div class="kpi"><div class="label">Cảnh báo</div><div class="val">${warn}</div></div>
-        <div class="kpi"><div class="label">Chưa hoàn thành</div><div class="val">${visible.length - done}</div></div>
-        <div class="kpi"><div class="label">Tổng yêu cầu</div><div class="val">${reqSum}</div></div>
+        <div class="kpi"><div class="label">Cảnh báo</div><div class="val">${visible.filter(c=>alertInfo(c).label==='Cảnh báo').length}</div></div>
+        <div class="kpi"><div class="label">Chưa hoàn thành</div><div class="val">${visible.length-done}</div></div>
+        <div class="kpi"><div class="label">Tổng yêu cầu</div><div class="val">${visible.reduce((s,c)=>s+calcReqTotal(c),0)}</div></div>
       `;
-      const maxStt = cases.reduce((m,c) => Math.max(m, sanitizeNumber(c.stt)), 0);
-      document.getElementById('next-stt-hint').textContent = `STT kế tiếp: ${maxStt + 1}`;
-
+      document.getElementById('next-stt-hint').textContent = `STT kế tiếp: ${cases.reduce((m,c)=>Math.max(m,sanitizeNumber(c.stt)),0)+1}`;
       document.getElementById('tbody-cases').innerHTML = visible.map(c => {
         const info = alertInfo(c);
-        return `<tr>
-          <td>${sanitizeNumber(c.stt)}</td><td>${esc(c.field)}</td><td>${esc(c.cqtc)}</td><td>${esc(c.tier)}</td><td>${sanitizeNumber(c.reqCount)}</td><td>${esc(c.caseNo)}</td><td>${esc(c.content)}</td>
-          <td>${esc(c.gdv1)}</td><td>${esc(c.gdv2)}</td><td>${esc(c.gdv3)}</td><td>${esc(c.tl1)}</td><td>${esc(c.tl2)}</td><td>${esc(c.tl3)}</td>
-          <td>${fmtDate(c.received)}</td><td>${fmtDate(c.deadline)}</td><td>${fmtDate(c.completed)}</td><td>${calcDays(c)}</td>
-          <td>${sanitizeNumber(c.ok)}</td><td>${sanitizeNumber(c.notOk)}</td><td>${sanitizeNumber(c.insufficient)}</td>
-          <td><span class="badge ${info.cls}">${info.label}</span></td>
-          <td class="actions-cell no-print">
-            <button type="button" class="btn-light" onclick="openCompleteModal('${esc(c.id)}')">HT</button>
-            ${isAdmin ? `<button type="button" class="btn-light" onclick="openForm('${esc(c.id)}')">Sửa</button><button type="button" class="btn-light" onclick="deleteCase('${esc(c.id)}')">Xóa</button>` : ''}
-          </td>
-        </tr>`;
+        return `<tr><td>${sanitizeNumber(c.stt)}</td><td>${esc(c.field)}</td><td>${esc(c.cqtc)}</td><td>${esc(c.tier)}</td><td>${sanitizeNumber(c.reqCount)}</td><td>${esc(c.caseNo)}</td><td>${esc(c.content)}</td><td>${esc(c.gdv1)}</td><td>${esc(c.gdv2)}</td><td>${esc(c.gdv3)}</td><td>${esc(c.tl1)}</td><td>${esc(c.tl2)}</td><td>${esc(c.tl3)}</td><td>${fmtDate(c.received)}</td><td>${fmtDate(c.deadline)}</td><td>${fmtDate(c.completed)}</td><td>${calcDays(c)}</td><td>${sanitizeNumber(c.ok)}</td><td>${sanitizeNumber(c.notOk)}</td><td>${sanitizeNumber(c.insufficient)}</td><td><span class="badge ${info.cls}">${info.label}</span></td><td class="actions-cell no-print"><button type="button" class="btn-light" onclick="openCompleteModal('${esc(c.id)}')">HT</button>${isAdmin?`<button type="button" class="btn-light" onclick="openForm('${esc(c.id)}')">Sửa</button><button type="button" class="btn-light" onclick="deleteCase('${esc(c.id)}')">Xóa</button>`:''}</td></tr>`;
       }).join('');
     }
 
+    function getReportFilteredCases(from, to, tier) { return cases.filter(c => { const rec = toYMD(c.received); return (!from||rec>=from)&&(!to||rec<=to)&&(!tier||tierGroup(c.tier)===tier); }); }
     function applyReportPeriodPreset() {
-      const type = document.getElementById('r-type').value;
-      const now = new Date();
-      const pad = n => String(n).padStart(2, '0');
-      const fmt = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-      if (type === 'week') {
-        const start = new Date(now);
-        start.setDate(now.getDate() - 6);
-        document.getElementById('r-from').value = fmt(start);
-        document.getElementById('r-to').value = fmt(now);
-      } else if (type === 'month') {
-        const start = new Date(now.getFullYear(), now.getMonth(), 1);
-        const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-        document.getElementById('r-from').value = fmt(start);
-        document.getElementById('r-to').value = fmt(end);
-      } else {
-        document.getElementById('r-from').value = '2027-01-01';
-        document.getElementById('r-to').value = '2027-12-31';
-      }
+      const type = document.getElementById('r-type').value, now = new Date(), pad = n => String(n).padStart(2,'0'), fmt = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+      if (type==='week') { const s = new Date(now); s.setDate(now.getDate()-6); document.getElementById('r-from').value=fmt(s); document.getElementById('r-to').value=fmt(now); }
+      else if (type==='month') { document.getElementById('r-from').value=fmt(new Date(now.getFullYear(),now.getMonth(),1)); document.getElementById('r-to').value=fmt(new Date(now.getFullYear(),now.getMonth()+1,0)); }
+      else { document.getElementById('r-from').value='2027-01-01'; document.getElementById('r-to').value='2027-12-31'; }
       renderReport();
     }
-
-    function getReportFilteredCases(from, to, tier) {
-      return cases.filter(c => {
-        const rec = toYMD(c.received);
-        return (!from || rec >= from) && (!to || rec <= to) && (!tier || tierGroup(c.tier) === tier);
-      });
-    }
-
     function renderReport() {
-      const from = document.getElementById('r-from').value;
-      const to = document.getElementById('r-to').value;
-      const tier = document.getElementById('r-tier').value;
+      const from = document.getElementById('r-from').value, to = document.getElementById('r-to').value, tier = document.getElementById('r-tier').value;
       const list = getReportFilteredCases(from, to, tier);
-      const done = list.filter(c => c.completed);
-      document.getElementById('kpi-report').innerHTML = `
-        <div class="kpi"><div class="label">Vụ tiếp nhận</div><div class="val">${list.length}</div></div>
-        <div class="kpi"><div class="label">Vụ hoàn thành</div><div class="val">${done.length}</div></div>
-        <div class="kpi"><div class="label">KĐ đúng</div><div class="val">${list.reduce((s,c)=>s+sanitizeNumber(c.ok),0)}</div></div>
-        <div class="kpi"><div class="label">Không đủ CS</div><div class="val">${list.reduce((s,c)=>s+sanitizeNumber(c.insufficient),0)}</div></div>
-      `;
+      document.getElementById('kpi-report').innerHTML = `<div class="kpi"><div class="label">Vụ tiếp nhận</div><div class="val">${list.length}</div></div><div class="kpi"><div class="label">Vụ hoàn thành</div><div class="val">${list.filter(c=>c.completed).length}</div></div><div class="kpi"><div class="label">KĐ đúng</div><div class="val">${list.reduce((s,c)=>s+sanitizeNumber(c.ok),0)}</div></div><div class="kpi"><div class="label">Không đủ CS</div><div class="val">${list.reduce((s,c)=>s+sanitizeNumber(c.insufficient),0)}</div></div>`;
       const groups = [['xaphuong','Cấp xã / phường'],['phong','Phòng nghiệp vụ (PC...)'],['khac','Tòa án / VKS / Khác']];
-      document.getElementById('tbody-report-tier').innerHTML = groups.map(([k,label]) => {
-        const sub = list.filter(c => tierGroup(c.tier) === k);
-        return `<tr><td>${label}</td><td>${sub.length}</td><td>${sub.filter(c=>c.completed).length}</td><td>${sub.reduce((s,c)=>s+sanitizeNumber(c.reqCount),0)}</td><td>${sub.reduce((s,c)=>s+sanitizeNumber(c.ok),0)}</td><td>${sub.reduce((s,c)=>s+sanitizeNumber(c.notOk),0)}</td><td>${sub.reduce((s,c)=>s+sanitizeNumber(c.insufficient),0)}</td></tr>`;
-      }).join('');
+      document.getElementById('tbody-report-tier').innerHTML = groups.map(([k,label]) => { const sub = list.filter(c=>tierGroup(c.tier)===k); return `<tr><td>${label}</td><td>${sub.length}</td><td>${sub.filter(c=>c.completed).length}</td><td>${sub.reduce((s,c)=>s+sanitizeNumber(c.reqCount),0)}</td><td>${sub.reduce((s,c)=>s+sanitizeNumber(c.ok),0)}</td><td>${sub.reduce((s,c)=>s+sanitizeNumber(c.notOk),0)}</td><td>${sub.reduce((s,c)=>s+sanitizeNumber(c.insufficient),0)}</td></tr>`; }).join('');
       document.getElementById('tbody-report-cases').innerHTML = list.map(c => `<tr><td>${sanitizeNumber(c.stt)}</td><td>${esc(c.caseNo)}</td><td>${esc(c.field)}</td><td>${esc(c.tier)}</td><td>${fmtDate(c.received)}</td><td>${fmtDate(c.completed)}</td><td>${calcDays(c)}</td><td>${sanitizeNumber(c.ok)}</td><td>${sanitizeNumber(c.notOk)}</td><td>${sanitizeNumber(c.insufficient)}</td><td>${alertInfo(c).label}</td></tr>`).join('');
-      document.getElementById('milestone-list').innerHTML = milestones.length ? milestones.map(m => `<div class="milestone-item"><div><strong>${esc(m.note || 'Cột mốc')}</strong><div class="muted">${fmtDate(m.from)} → ${fmtDate(m.to)}</div></div><span class="badge b-ok">${m.count} vụ</span></div>`).join('') : '<p class="muted">Chưa có cột mốc.</p>';
+      document.getElementById('milestone-list').innerHTML = milestones.length ? milestones.map(m => `<div class="milestone-item"><div><strong>${esc(m.note||'Cột mốc')}</strong><div class="muted">${fmtDate(m.from)} → ${fmtDate(m.to)}</div></div><span class="badge b-ok">${m.count} vụ</span></div>`).join('') : '<p class="muted">Chưa có cột mốc.</p>';
     }
-
-    function saveMilestone() {
-      const from = document.getElementById('r-from').value, to = document.getElementById('r-to').value;
-      const note = document.getElementById('m-note').value.trim();
-      const count = getReportFilteredCases(from, to, '').length;
-      milestones.unshift({ from, to, note, count, createdAt: new Date().toISOString() });
-      saveLocal();
-      renderReport();
-    }
-
+    function saveMilestone() { const from = document.getElementById('r-from').value, to = document.getElementById('r-to').value, note = document.getElementById('m-note').value.trim(); milestones.unshift({ from, to, note, count: getReportFilteredCases(from,to,'').length, createdAt: new Date().toISOString() }); saveLocal(); renderReport(); }
     function renderStaff() {
       const map = new Map();
-      users.filter(u => u.role !== 'admin').forEach(u => map.set(stripDiacritics(u.name).toLowerCase(), { name: u.name, username: u.username, total:0, lead:0, co:0, done:0 }));
-      cases.forEach(c => {
-        const leadKey = stripDiacritics(c.gdv1).toLowerCase().trim();
-        [c.gdv1,c.gdv2,c.gdv3,c.tl1,c.tl2,c.tl3].forEach(n => {
-          const k = stripDiacritics(n).toLowerCase().trim();
-          if (!k) return;
-          if (!map.has(k)) map.set(k, { name: n, username: '-', total:0, lead:0, co:0, done:0 });
-          const r = map.get(k); r.total++; if (k === leadKey) r.lead++; else r.co++; if (c.completed) r.done++;
-        });
-      });
-      document.getElementById('tbody-staff').innerHTML = [...map.values()].map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.username)}</td><td>${r.total}</td><td>${r.lead}</td><td>${r.co}</td><td>${r.done}</td><td>${r.total - r.done}</td></tr>`).join('');
+      users.filter(u=>u.role!=='admin').forEach(u => map.set(normName(u.name), { name:u.name, username:u.username, total:0, lead:0, co:0, done:0 }));
+      cases.forEach(c => { const lead = normName(c.gdv1); [c.gdv1,c.gdv2,c.gdv3,c.tl1,c.tl2,c.tl3].forEach(n => { const k = normName(n); if (!k) return; if (!map.has(k)) map.set(k,{name:n,username:'-',total:0,lead:0,co:0,done:0}); const r=map.get(k); r.total++; if(k===lead)r.lead++;else r.co++; if(c.completed)r.done++; }); });
+      document.getElementById('tbody-staff').innerHTML = [...map.values()].map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.username)}</td><td>${r.total}</td><td>${r.lead}</td><td>${r.co}</td><td>${r.done}</td><td>${r.total-r.done}</td></tr>`).join('');
     }
-
-    function previewAccount() {
-      const u = buildPC09Username(document.getElementById('u-name').value, users);
-      if (u) document.getElementById('u-username').value = u;
-    }
-    function saveUser(e) {
-      e.preventDefault();
-      const username = document.getElementById('u-username').value.trim().toLowerCase();
-      const name = document.getElementById('u-name').value.trim();
-      const pass = document.getElementById('u-pass').value.trim() || '123456';
-      const role = document.getElementById('u-role').value;
-      const idx = users.findIndex(u => u.username === username);
-      if (idx >= 0) users[idx] = { username, name, pass, role }; else users.push({ username, name, pass, role });
-      saveLocal();
-      if (typeof window.syncUsers === 'function') {
-        window.syncUsers(users).catch(err => console.warn('Dong bo users loi:', err));
-      }
-      renderUsers();
-    }
-    function deleteUser(username) {
-      if (username === 'admin') return;
-      users = users.filter(u => u.username !== username);
-      saveLocal();
-      if (typeof window.syncUsers === 'function') {
-        window.syncUsers(users).catch(err => console.warn('Dong bo users loi:', err));
-      }
-      renderUsers();
-    }
-    function renderUsers() {
-      document.getElementById('tbody-users').innerHTML = users.map(u => `<tr><td>${esc(u.username)}</td><td>${esc(u.name)}</td><td>${esc(u.role)}</td><td>${esc(u.pass)}</td><td>${u.username !== 'admin' ? `<button type="button" class="btn-light" onclick="deleteUser('${esc(u.username)}')">Xóa</button>` : ''}</td></tr>`).join('');
-    }
-
-    function exportJSON() {
-      const blob = new Blob([JSON.stringify({ cases, milestones, users }, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'giam-dinh-backup.json'; a.click();
-    }
-    function importJSON(e) {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        try {
-          const d = JSON.parse(r.result);
-          if (Array.isArray(d.cases)) cases = d.cases.map(normalizeCaseRecord);
-          if (Array.isArray(d.milestones)) milestones = d.milestones;
-          if (Array.isArray(d.users) && d.users.length) users = d.users;
-          ensureStaffAccountsFromCases(cases);
-          saveLocal(); renderAll();
-        } catch { alert('File JSON không hợp lệ.'); }
-      };
-      r.readAsText(f);
-    }
-    function downloadCSV(rows, filename) {
-      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\n');
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = filename; a.click();
-    }
-    function exportCSV() {
-      downloadCSV([['STT','Lĩnh vực','CQTC','Cấp ĐTV','SL YC','Số vụ GĐ','Nội dung','GĐV1','GĐV2','GĐV3','TL1','TL2','TL3','Tiếp nhận','Thời hạn','Hoàn thành','KĐ đúng','KĐ sai','Không đủ CS'], ...cases.map(c => [sanitizeNumber(c.stt),c.field,c.cqtc,c.tier,sanitizeNumber(c.reqCount),c.caseNo,c.content,c.gdv1,c.gdv2,c.gdv3,c.tl1,c.tl2,c.tl3,fmtDate(c.received),fmtDate(c.deadline),fmtDate(c.completed),sanitizeNumber(c.ok),sanitizeNumber(c.notOk),sanitizeNumber(c.insufficient)])], 'danh-sach-giam-dinh.csv');
-    }
-    function exportReportCSV() {
-      const from = document.getElementById('r-from').value;
-      const to = document.getElementById('r-to').value;
-      const tier = document.getElementById('r-tier').value;
-      const list = getReportFilteredCases(from, to, tier);
-      downloadCSV([['STT','Số vụ GĐ','Lĩnh vực','Cấp ĐTV','Tiếp nhận','Hoàn thành','Số ngày xử lý','KĐ đúng','KĐ sai','Không đủ CS','Mức độ cảnh báo'], ...list.map(c => [sanitizeNumber(c.stt),c.caseNo,c.field,c.tier,fmtDate(c.received),fmtDate(c.completed),calcDays(c),sanitizeNumber(c.ok),sanitizeNumber(c.notOk),sanitizeNumber(c.insufficient),alertInfo(c).label])], `bao-cao-${from || 'all'}-den-${to || 'all'}.csv`);
-    }
-    function exportPeriodCSV(period) {
-      const now = new Date();
-      const pad = n => String(n).padStart(2, '0');
-      const fmt = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-      let from = '', to = '';
-      if (period === 'week') {
-        const s = new Date(now); s.setDate(now.getDate() - 6);
-        from = fmt(s); to = fmt(now);
-      } else if (period === 'month') {
-        from = fmt(new Date(now.getFullYear(), now.getMonth(), 1));
-        to = fmt(new Date(now.getFullYear(), now.getMonth() + 1, 0));
-      } else {
-        from = `${now.getFullYear()}-01-01`;
-        to = `${now.getFullYear()}-12-31`;
-      }
-      document.getElementById('r-type').value = period;
-      document.getElementById('r-from').value = from;
-      document.getElementById('r-to').value = to;
-      renderReport();
-      exportReportCSV();
-    }
-    function resetSampleData() {
-      if (!confirm('Nạp lại dữ liệu mẫu?')) return;
-      cases = clone(SAMPLE_DATA);
-      saveLocal();
-      renderAll();
-    }
-
+    function previewAccount() { const u = buildPC09Username(document.getElementById('u-name').value, users); if (u) document.getElementById('u-username').value = u; }
+    function saveUser(e) { e.preventDefault(); const u = { username: document.getElementById('u-username').value.trim().toLowerCase(), name: document.getElementById('u-name').value.trim(), pass: document.getElementById('u-pass').value.trim()||'123456', role: document.getElementById('u-role').value }; const idx = users.findIndex(x=>x.username===u.username); if (idx>=0) users[idx]=u; else users.push(u); saveLocal(); if (window.syncUsers) window.syncUsers(users).catch(()=>{}); renderUsers(); }
+    function deleteUser(username) { if (username==='admin') return; users = users.filter(u=>u.username!==username); saveLocal(); if (window.syncUsers) window.syncUsers(users).catch(()=>{}); renderUsers(); }
+    function renderUsers() { document.getElementById('tbody-users').innerHTML = users.map(u => `<tr><td>${esc(u.username)}</td><td>${esc(u.name)}</td><td>${esc(u.role)}</td><td>${esc(u.pass)}</td><td>${u.username!=='admin'?`<button type="button" class="btn-light" onclick="deleteUser('${esc(u.username)}')">Xóa</button>`:''}</td></tr>`).join(''); }
+    function exportJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({cases,milestones,users},null,2)],{type:'application/json'})); a.download='giam-dinh-backup.json'; a.click(); }
+    function importJSON(e) { const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(Array.isArray(d.cases))cases=d.cases.map(normalizeCase); if(Array.isArray(d.milestones))milestones=d.milestones; if(Array.isArray(d.users)&&d.users.length)users=d.users; ensureStaffAccountsFromCases(cases); saveLocal(); renderAll(); }catch{alert('File JSON không hợp lệ.');} }; r.readAsText(f); }
+    function downloadCSV(rows, filename) { const csv='\uFEFF'+rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})); a.download=filename; a.click(); }
+    function exportCSV() { downloadCSV([['STT','Lĩnh vực','CQTC','Cấp ĐTV','SL YC','Số vụ GĐ','Nội dung','GĐV1','GĐV2','GĐV3','TL1','TL2','TL3','Tiếp nhận','Thời hạn','Hoàn thành','KĐ đúng','KĐ sai','Không đủ CS'],...cases.map(c=>[sanitizeNumber(c.stt),c.field,c.cqtc,c.tier,sanitizeNumber(c.reqCount),c.caseNo,c.content,c.gdv1,c.gdv2,c.gdv3,c.tl1,c.tl2,c.tl3,fmtDate(c.received),fmtDate(c.deadline),fmtDate(c.completed),sanitizeNumber(c.ok),sanitizeNumber(c.notOk),sanitizeNumber(c.insufficient)])],'danh-sach-giam-dinh.csv'); }
+    function exportReportCSV() { const from=document.getElementById('r-from').value,to=document.getElementById('r-to').value,tier=document.getElementById('r-tier').value; const list=getReportFilteredCases(from,to,tier); downloadCSV([['STT','Số vụ GĐ','Lĩnh vực','Cấp ĐTV','Tiếp nhận','Hoàn thành','Số ngày xử lý','KĐ đúng','KĐ sai','Không đủ CS','Mức độ cảnh báo'],...list.map(c=>[sanitizeNumber(c.stt),c.caseNo,c.field,c.tier,fmtDate(c.received),fmtDate(c.completed),calcDays(c),sanitizeNumber(c.ok),sanitizeNumber(c.notOk),sanitizeNumber(c.insufficient),alertInfo(c).label])],`bao-cao-${from||'all'}-den-${to||'all'}.csv`); }
+    function exportPeriodCSV(period) { document.getElementById('r-type').value=period; applyReportPeriodPreset(); exportReportCSV(); }
+    function resetSampleData() { if(!confirm('Nạp lại dữ liệu mẫu?'))return; cases=clone(SAMPLE_DATA); saveLocal(); renderAll(); }
     restoreSession();
   </script>
 
   <script>
   (function () {
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzgpluyaS1DyYHH-HfFycsjhz6cUf-n_b-8UerEHPo8tN0Ex0FI6ZlLaJj2J_2bBIGQ/exec;
+    const API_URL = 'DAN_LINK_EXEC_MOI_CUA_BAN_VAO_DAY';
     let authCreds = { username: '', pass: '' };
-
-    window.setApiAuth = function (username, pass) {
-      authCreds = { username: username || '', pass: pass || '' };
-    };
-
+    window.setApiAuth = (u, p) => { authCreds = { username: u || '', pass: p || '' }; };
     window.api = async function api(action, payload = {}) {
-      const safePayload = payload && typeof payload === 'object' ? payload : {};
       const res = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action,
-          username: authCreds.username,
-          pass: authCreds.pass,
-          payload: safePayload,
-          id: safePayload.id || ''
-        })
+        body: JSON.stringify({ action, username: authCreds.username, pass: authCreds.pass, payload, id: payload.id || '' })
       });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || 'Lỗi kết nối máy chủ');
       return data;
     };
-
     window.refreshFromSheet = async function refreshFromSheet() {
-      if (!authCreds.username) throw new Error('Chưa có thông tin đăng nhập để tải từ Sheet');
+      if (!authCreds.username) throw new Error('Chưa đăng nhập');
       const data = await window.api('bootstrap', {});
-      if (Array.isArray(data.cases)) cases = data.cases.map(normalizeCaseRecord);
+      if (Array.isArray(data.cases)) cases = data.cases.map(normalizeCase);
       if (Array.isArray(data.milestones)) milestones = data.milestones;
       if (Array.isArray(data.users) && data.users.length) users = data.users;
       ensureStaffAccountsFromCases(cases);
-      saveLocal();
-      renderAll();
+      saveLocal(); renderAll();
       return data;
     };
-
-    window.syncUpsertCase = async function syncUpsertCase(caseObj) {
-      return await window.api('upsertCase', normalizeCaseRecord(caseObj));
-    };
-
-    window.syncUsers = async function syncUsers(userList) {
-      return await window.api('saveUsers', { users: userList });
-    };
+    window.syncUpsertCase = async c => window.api('upsertCase', normalizeCase(c));
+    window.syncUsers = async list => window.api('saveUsers', { users: list });
   })();
   </script>
 </body>
