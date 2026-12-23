@@ -158,7 +158,7 @@
         <div class="card no-print">
           <h2>Thiết lập kỳ báo cáo &amp; cột mốc tiếp nối</h2>
           <div class="filters">
-            <div><label>Loại kỳ</label><select id="r-type" onchange="renderReport()"><option value="month">Tháng / Khoảng mốc</option><option value="week">Tuần</option><option value="year">Năm</option></select></div>
+            <div><label>Loại kỳ</label><select id="r-type" onchange="applyReportPeriodPreset()"><option value="month">Tháng / Khoảng mốc</option><option value="week">Tuần (7 ngày gần nhất)</option><option value="year">Năm (2027)</option></select></div>
             <div><label>Từ ngày</label><input type="date" id="r-from" value="2027-01-01" onchange="renderReport()" /></div>
             <div><label>Đến ngày</label><input type="date" id="r-to" value="2027-12-31" onchange="renderReport()" /></div>
             <div><label>Phân cấp ĐTV</label><select id="r-tier" onchange="renderReport()"><option value="">Tất cả phân cấp</option><option value="xaphuong">Cấp xã / phường</option><option value="phong">Phòng nghiệp vụ (PC...)</option><option value="khac">Tòa án / VKS / Quân đội / Khác</option></select></div>
@@ -167,6 +167,9 @@
           </div>
           <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn-light" onclick="exportReportCSV()">Xuất CSV báo cáo hiện tại</button>
+            <button type="button" class="btn-light" onclick="exportPeriodCSV('week')">Xuất CSV Tuần</button>
+            <button type="button" class="btn-light" onclick="exportPeriodCSV('month')">Xuất CSV Tháng</button>
+            <button type="button" class="btn-light" onclick="exportPeriodCSV('year')">Xuất CSV Năm</button>
             <button type="button" class="btn-light" onclick="window.print()">In báo cáo</button>
           </div>
         </div>
@@ -283,10 +286,63 @@
     const safeGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
     const safeSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } };
     const stripDiacritics = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
-    const parseDate = s => { if (!s) return null; const d = new Date(s + 'T00:00:00'); return isNaN(d) ? null : d; };
-    const fmtDate = s => { if (!s) return ''; const [y,m,d] = s.split('-'); return y && m && d ? `${d}/${m}/${y}` : s; };
-    const calcDays = item => { const r = parseDate(item.received), c = parseDate(item.completed); return (!r || !c) ? '' : Math.round((c - r) / 86400000); };
-    const calcReqTotal = item => { const sum = (Number(item.ok)||0)+(Number(item.notOk)||0)+(Number(item.insufficient)||0); return sum > 0 ? sum : (Number(item.reqCount)||0); };
+
+    const sanitizeNumber = v => {
+      if (typeof v === 'number') return Number.isFinite(v) ? Math.max(0, Math.round(v)) : 0;
+      const str = String(v ?? '').trim();
+      if (!str) return 0;
+      if (/^\d{4}-\d{2}-\d{2}T/.test(str)) return 0;
+      const n = Number(str.replace(/,/g, ''));
+      return Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0;
+    };
+
+    const toYMD = s => {
+      if (!s) return '';
+      const str = String(s).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+      const d = new Date(str);
+      if (!isNaN(d)) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+      return str;
+    };
+    const parseDate = s => {
+      const ymd = toYMD(s);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return null;
+      const d = new Date(ymd + 'T00:00:00');
+      return isNaN(d) ? null : d;
+    };
+    const fmtDate = s => {
+      const ymd = toYMD(s);
+      if (!ymd) return '';
+      const parts = ymd.split('-');
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : ymd;
+    };
+    const calcDays = item => {
+      const r = parseDate(item.received), c = parseDate(item.completed);
+      return (!r || !c) ? '' : Math.round((c - r) / 86400000);
+    };
+    const calcReqTotal = item => {
+      const sum = sanitizeNumber(item.ok) + sanitizeNumber(item.notOk) + sanitizeNumber(item.insufficient);
+      return sum > 0 ? sum : sanitizeNumber(item.reqCount);
+    };
+
+    function normalizeCaseRecord(item) {
+      return {
+        ...item,
+        stt: sanitizeNumber(item.stt) || 1,
+        reqCount: sanitizeNumber(item.reqCount),
+        received: toYMD(item.received),
+        deadline: toYMD(item.deadline),
+        completed: toYMD(item.completed),
+        ok: sanitizeNumber(item.ok),
+        notOk: sanitizeNumber(item.notOk),
+        insufficient: sanitizeNumber(item.insufficient)
+      };
+    }
 
     function showLoginError(msg) {
       const el = document.getElementById('login-error');
@@ -314,7 +370,32 @@
       return list;
     }
 
-    let cases = (() => { try { const p = JSON.parse(safeGet(STORAGE_KEY) || 'null'); return Array.isArray(p) ? p : clone(SAMPLE_DATA); } catch { return clone(SAMPLE_DATA); } })();
+    function ensureStaffAccountsFromCases(caseList) {
+      let added = false;
+      (caseList || []).forEach(c => {
+        [c.gdv1, c.gdv2, c.gdv3, c.tl1, c.tl2, c.tl3].forEach(rawName => {
+          const name = String(rawName || '').trim();
+          if (!name) return;
+          const norm = stripDiacritics(name).toLowerCase();
+          const exists = users.some(u => stripDiacritics(u.name).toLowerCase() === norm);
+          if (!exists) {
+            const username = buildPC09Username(name, users);
+            if (username) {
+              users.push({ username, name, pass: '123456', role: 'staff' });
+              added = true;
+            }
+          }
+        });
+      });
+      return added;
+    }
+
+    let cases = (() => {
+      try {
+        const p = JSON.parse(safeGet(STORAGE_KEY) || 'null');
+        return Array.isArray(p) ? p.map(normalizeCaseRecord) : clone(SAMPLE_DATA);
+      } catch { return clone(SAMPLE_DATA); }
+    })();
     let milestones = (() => { try { const p = JSON.parse(safeGet(MILESTONE_KEY) || '[]'); return Array.isArray(p) ? p : []; } catch { return []; } })();
     let users = (() => { try { const p = JSON.parse(safeGet(USERS_KEY) || 'null'); return Array.isArray(p) && p.length ? p : createDefaultUsers(); } catch { return createDefaultUsers(); } })();
     let currentUser = null;
@@ -328,6 +409,7 @@
     function resetAuthStorage() {
       try { localStorage.removeItem(USERS_KEY); sessionStorage.removeItem(SESSION_KEY); } catch {}
       users = createDefaultUsers();
+      ensureStaffAccountsFromCases(cases);
       saveLocal();
       currentUser = null;
       if (typeof window.setApiAuth === 'function') window.setApiAuth('', '');
@@ -437,24 +519,24 @@
       const item = id ? cases.find(c => String(c.id) === String(id)) : null;
       document.getElementById('modal-title').textContent = item ? 'Sửa vụ việc' : 'Thêm vụ việc';
       document.getElementById('c-id').value = item ? item.id : '';
-      document.getElementById('c-stt').value = item ? item.stt : (cases.reduce((m, c) => Math.max(m, Number(c.stt)||0), 0) + 1);
+      document.getElementById('c-stt').value = item ? sanitizeNumber(item.stt) : (cases.reduce((m, c) => Math.max(m, sanitizeNumber(c.stt)), 0) + 1);
       document.getElementById('c-field').value = item ? item.field : 'Tài liệu';
       document.getElementById('c-cqtc').value = item ? item.cqtc : '';
       document.getElementById('c-tier').value = item ? item.tier : '';
       document.getElementById('c-caseNo').value = item ? item.caseNo : getNextCaseNo('Tài liệu');
-      document.getElementById('c-reqCount').value = item ? item.reqCount : 0;
+      document.getElementById('c-reqCount').value = item ? sanitizeNumber(item.reqCount) : 0;
       document.getElementById('c-gdv1').value = item ? item.gdv1 : '';
       document.getElementById('c-gdv2').value = item ? item.gdv2 : '';
       document.getElementById('c-gdv3').value = item ? item.gdv3 : '';
       document.getElementById('c-tl1').value = item ? item.tl1 : '';
       document.getElementById('c-tl2').value = item ? item.tl2 : '';
       document.getElementById('c-tl3').value = item ? item.tl3 : '';
-      document.getElementById('c-received').value = item ? item.received : new Date().toISOString().slice(0,10);
-      document.getElementById('c-deadline').value = item ? item.deadline : '';
-      document.getElementById('c-completed').value = item ? item.completed : '';
-      document.getElementById('c-ok').value = item ? item.ok : 0;
-      document.getElementById('c-notOk').value = item ? item.notOk : 0;
-      document.getElementById('c-insufficient').value = item ? item.insufficient : 0;
+      document.getElementById('c-received').value = item ? toYMD(item.received) : new Date().toISOString().slice(0,10);
+      document.getElementById('c-deadline').value = item ? toYMD(item.deadline) : '';
+      document.getElementById('c-completed').value = item ? toYMD(item.completed) : '';
+      document.getElementById('c-ok').value = item ? sanitizeNumber(item.ok) : 0;
+      document.getElementById('c-notOk').value = item ? sanitizeNumber(item.notOk) : 0;
+      document.getElementById('c-insufficient').value = item ? sanitizeNumber(item.insufficient) : 0;
       document.getElementById('c-content').value = item ? item.content : '';
       document.getElementById('modal').classList.add('open');
     }
@@ -463,34 +545,38 @@
     async function submitCase(e) {
       e.preventDefault();
       const id = document.getElementById('c-id').value || String(Date.now());
-      const item = {
+      const item = normalizeCaseRecord({
         id,
-        stt: Number(document.getElementById('c-stt').value) || 1,
+        stt: sanitizeNumber(document.getElementById('c-stt').value) || 1,
         field: document.getElementById('c-field').value,
         cqtc: document.getElementById('c-cqtc').value.trim(),
         tier: document.getElementById('c-tier').value.trim(),
         caseNo: document.getElementById('c-caseNo').value.trim(),
-        reqCount: Number(document.getElementById('c-reqCount').value) || 0,
+        reqCount: sanitizeNumber(document.getElementById('c-reqCount').value),
         gdv1: document.getElementById('c-gdv1').value.trim(),
         gdv2: document.getElementById('c-gdv2').value.trim(),
         gdv3: document.getElementById('c-gdv3').value.trim(),
         tl1: document.getElementById('c-tl1').value.trim(),
         tl2: document.getElementById('c-tl2').value.trim(),
         tl3: document.getElementById('c-tl3').value.trim(),
-        received: document.getElementById('c-received').value,
-        deadline: document.getElementById('c-deadline').value,
-        completed: document.getElementById('c-completed').value,
-        ok: Number(document.getElementById('c-ok').value) || 0,
-        notOk: Number(document.getElementById('c-notOk').value) || 0,
-        insufficient: Number(document.getElementById('c-insufficient').value) || 0,
+        received: toYMD(document.getElementById('c-received').value),
+        deadline: toYMD(document.getElementById('c-deadline').value),
+        completed: toYMD(document.getElementById('c-completed').value),
+        ok: sanitizeNumber(document.getElementById('c-ok').value),
+        notOk: sanitizeNumber(document.getElementById('c-notOk').value),
+        insufficient: sanitizeNumber(document.getElementById('c-insufficient').value),
         content: document.getElementById('c-content').value.trim(),
         updatedAt: new Date().toISOString()
-      };
+      });
       try {
         if (typeof window.syncUpsertCase === 'function') await window.syncUpsertCase(item);
         const idx = cases.findIndex(c => String(c.id) === String(id));
         if (idx >= 0) cases[idx] = item; else cases.push(item);
+        const addedUsers = ensureStaffAccountsFromCases([item]);
         saveLocal();
+        if (addedUsers && typeof window.syncUsers === 'function') {
+          window.syncUsers(users).catch(err => console.warn('Dong bo users loi:', err));
+        }
         closeModal();
         renderAll();
       } catch (err) {
@@ -503,10 +589,10 @@
       if (!item) return;
       document.getElementById('cm-id').value = item.id;
       document.getElementById('cm-info').textContent = `STT ${item.stt} - ${item.caseNo} (${item.content})`;
-      document.getElementById('cm-completed').value = item.completed || '';
-      document.getElementById('cm-ok').value = item.ok || 0;
-      document.getElementById('cm-notOk').value = item.notOk || 0;
-      document.getElementById('cm-insufficient').value = item.insufficient || 0;
+      document.getElementById('cm-completed').value = toYMD(item.completed);
+      document.getElementById('cm-ok').value = sanitizeNumber(item.ok);
+      document.getElementById('cm-notOk').value = sanitizeNumber(item.notOk);
+      document.getElementById('cm-insufficient').value = sanitizeNumber(item.insufficient);
       document.getElementById('complete-modal').classList.add('open');
     }
     function closeCompleteModal() { document.getElementById('complete-modal').classList.remove('open'); }
@@ -516,14 +602,14 @@
       const id = document.getElementById('cm-id').value;
       const item = cases.find(c => String(c.id) === String(id));
       if (!item) return;
-      const updated = {
+      const updated = normalizeCaseRecord({
         ...item,
-        completed: document.getElementById('cm-completed').value,
-        ok: Number(document.getElementById('cm-ok').value) || 0,
-        notOk: Number(document.getElementById('cm-notOk').value) || 0,
-        insufficient: Number(document.getElementById('cm-insufficient').value) || 0,
+        completed: toYMD(document.getElementById('cm-completed').value),
+        ok: sanitizeNumber(document.getElementById('cm-ok').value),
+        notOk: sanitizeNumber(document.getElementById('cm-notOk').value),
+        insufficient: sanitizeNumber(document.getElementById('cm-insufficient').value),
         updatedAt: new Date().toISOString()
-      };
+      });
       try {
         if (typeof window.syncUpsertCase === 'function') await window.syncUpsertCase(updated);
         Object.assign(item, updated);
@@ -550,7 +636,7 @@
       const tier = document.getElementById('f-tier').value;
       const al = document.getElementById('f-alert').value;
       const staffSel = document.getElementById('f-staff');
-      const fromStt = Number(document.getElementById('f-from-stt').value) || 0;
+      const fromStt = sanitizeNumber(document.getElementById('f-from-stt').value);
 
       const names = new Set();
       cases.forEach(c => [c.gdv1,c.gdv2,c.gdv3,c.tl1,c.tl2,c.tl3].forEach(n => n && names.add(n)));
@@ -567,10 +653,10 @@
         if (tier && tierGroup(c.tier) !== tier) return false;
         if (al && alertInfo(c).label !== al) return false;
         if (isAdmin && staffSel.value && ![c.gdv1,c.gdv2,c.gdv3,c.tl1,c.tl2,c.tl3].includes(staffSel.value)) return false;
-        if (fromStt && (Number(c.stt)||0) < fromStt) return false;
+        if (fromStt && sanitizeNumber(c.stt) < fromStt) return false;
         if (kw && !JSON.stringify(c).toLowerCase().includes(kw)) return false;
         return true;
-      }).sort((a,b) => (Number(a.stt)||0) - (Number(b.stt)||0));
+      }).sort((a,b) => sanitizeNumber(a.stt) - sanitizeNumber(b.stt));
 
       const done = visible.filter(c => c.completed).length;
       const warn = visible.filter(c => alertInfo(c).label === 'Cảnh báo').length;
@@ -582,16 +668,16 @@
         <div class="kpi"><div class="label">Chưa hoàn thành</div><div class="val">${visible.length - done}</div></div>
         <div class="kpi"><div class="label">Tổng yêu cầu</div><div class="val">${reqSum}</div></div>
       `;
-      const maxStt = cases.reduce((m,c) => Math.max(m, Number(c.stt)||0), 0);
+      const maxStt = cases.reduce((m,c) => Math.max(m, sanitizeNumber(c.stt)), 0);
       document.getElementById('next-stt-hint').textContent = `STT kế tiếp: ${maxStt + 1}`;
 
       document.getElementById('tbody-cases').innerHTML = visible.map(c => {
         const info = alertInfo(c);
         return `<tr>
-          <td>${esc(c.stt)}</td><td>${esc(c.field)}</td><td>${esc(c.cqtc)}</td><td>${esc(c.tier)}</td><td>${esc(c.reqCount)}</td><td>${esc(c.caseNo)}</td><td>${esc(c.content)}</td>
+          <td>${sanitizeNumber(c.stt)}</td><td>${esc(c.field)}</td><td>${esc(c.cqtc)}</td><td>${esc(c.tier)}</td><td>${sanitizeNumber(c.reqCount)}</td><td>${esc(c.caseNo)}</td><td>${esc(c.content)}</td>
           <td>${esc(c.gdv1)}</td><td>${esc(c.gdv2)}</td><td>${esc(c.gdv3)}</td><td>${esc(c.tl1)}</td><td>${esc(c.tl2)}</td><td>${esc(c.tl3)}</td>
           <td>${fmtDate(c.received)}</td><td>${fmtDate(c.deadline)}</td><td>${fmtDate(c.completed)}</td><td>${calcDays(c)}</td>
-          <td>${esc(c.ok)}</td><td>${esc(c.notOk)}</td><td>${esc(c.insufficient)}</td>
+          <td>${sanitizeNumber(c.ok)}</td><td>${sanitizeNumber(c.notOk)}</td><td>${sanitizeNumber(c.insufficient)}</td>
           <td><span class="badge ${info.cls}">${info.label}</span></td>
           <td class="actions-cell no-print">
             <button type="button" class="btn-light" onclick="openCompleteModal('${esc(c.id)}')">HT</button>
@@ -601,31 +687,60 @@
       }).join('');
     }
 
+    function applyReportPeriodPreset() {
+      const type = document.getElementById('r-type').value;
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const fmt = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      if (type === 'week') {
+        const start = new Date(now);
+        start.setDate(now.getDate() - 6);
+        document.getElementById('r-from').value = fmt(start);
+        document.getElementById('r-to').value = fmt(now);
+      } else if (type === 'month') {
+        const start = new Date(now.getFullYear(), now.getMonth(), 1);
+        const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+        document.getElementById('r-from').value = fmt(start);
+        document.getElementById('r-to').value = fmt(end);
+      } else {
+        document.getElementById('r-from').value = '2027-01-01';
+        document.getElementById('r-to').value = '2027-12-31';
+      }
+      renderReport();
+    }
+
+    function getReportFilteredCases(from, to, tier) {
+      return cases.filter(c => {
+        const rec = toYMD(c.received);
+        return (!from || rec >= from) && (!to || rec <= to) && (!tier || tierGroup(c.tier) === tier);
+      });
+    }
+
     function renderReport() {
       const from = document.getElementById('r-from').value;
       const to = document.getElementById('r-to').value;
       const tier = document.getElementById('r-tier').value;
-      const list = cases.filter(c => (!from || c.received >= from) && (!to || c.received <= to) && (!tier || tierGroup(c.tier) === tier));
+      const list = getReportFilteredCases(from, to, tier);
       const done = list.filter(c => c.completed);
       document.getElementById('kpi-report').innerHTML = `
         <div class="kpi"><div class="label">Vụ tiếp nhận</div><div class="val">${list.length}</div></div>
         <div class="kpi"><div class="label">Vụ hoàn thành</div><div class="val">${done.length}</div></div>
-        <div class="kpi"><div class="label">KĐ đúng</div><div class="val">${list.reduce((s,c)=>s+(Number(c.ok)||0),0)}</div></div>
-        <div class="kpi"><div class="label">Không đủ CS</div><div class="val">${list.reduce((s,c)=>s+(Number(c.insufficient)||0),0)}</div></div>
+        <div class="kpi"><div class="label">KĐ đúng</div><div class="val">${list.reduce((s,c)=>s+sanitizeNumber(c.ok),0)}</div></div>
+        <div class="kpi"><div class="label">Không đủ CS</div><div class="val">${list.reduce((s,c)=>s+sanitizeNumber(c.insufficient),0)}</div></div>
       `;
       const groups = [['xaphuong','Cấp xã / phường'],['phong','Phòng nghiệp vụ (PC...)'],['khac','Tòa án / VKS / Khác']];
       document.getElementById('tbody-report-tier').innerHTML = groups.map(([k,label]) => {
         const sub = list.filter(c => tierGroup(c.tier) === k);
-        return `<tr><td>${label}</td><td>${sub.length}</td><td>${sub.filter(c=>c.completed).length}</td><td>${sub.reduce((s,c)=>s+(Number(c.reqCount)||0),0)}</td><td>${sub.reduce((s,c)=>s+(Number(c.ok)||0),0)}</td><td>${sub.reduce((s,c)=>s+(Number(c.notOk)||0),0)}</td><td>${sub.reduce((s,c)=>s+(Number(c.insufficient)||0),0)}</td></tr>`;
+        return `<tr><td>${label}</td><td>${sub.length}</td><td>${sub.filter(c=>c.completed).length}</td><td>${sub.reduce((s,c)=>s+sanitizeNumber(c.reqCount),0)}</td><td>${sub.reduce((s,c)=>s+sanitizeNumber(c.ok),0)}</td><td>${sub.reduce((s,c)=>s+sanitizeNumber(c.notOk),0)}</td><td>${sub.reduce((s,c)=>s+sanitizeNumber(c.insufficient),0)}</td></tr>`;
       }).join('');
-      document.getElementById('tbody-report-cases').innerHTML = list.map(c => `<tr><td>${esc(c.stt)}</td><td>${esc(c.caseNo)}</td><td>${esc(c.field)}</td><td>${esc(c.tier)}</td><td>${fmtDate(c.received)}</td><td>${fmtDate(c.completed)}</td><td>${calcDays(c)}</td><td>${esc(c.ok)}</td><td>${esc(c.notOk)}</td><td>${esc(c.insufficient)}</td><td>${alertInfo(c).label}</td></tr>`).join('');
+      document.getElementById('tbody-report-cases').innerHTML = list.map(c => `<tr><td>${sanitizeNumber(c.stt)}</td><td>${esc(c.caseNo)}</td><td>${esc(c.field)}</td><td>${esc(c.tier)}</td><td>${fmtDate(c.received)}</td><td>${fmtDate(c.completed)}</td><td>${calcDays(c)}</td><td>${sanitizeNumber(c.ok)}</td><td>${sanitizeNumber(c.notOk)}</td><td>${sanitizeNumber(c.insufficient)}</td><td>${alertInfo(c).label}</td></tr>`).join('');
       document.getElementById('milestone-list').innerHTML = milestones.length ? milestones.map(m => `<div class="milestone-item"><div><strong>${esc(m.note || 'Cột mốc')}</strong><div class="muted">${fmtDate(m.from)} → ${fmtDate(m.to)}</div></div><span class="badge b-ok">${m.count} vụ</span></div>`).join('') : '<p class="muted">Chưa có cột mốc.</p>';
     }
 
     function saveMilestone() {
       const from = document.getElementById('r-from').value, to = document.getElementById('r-to').value;
       const note = document.getElementById('m-note').value.trim();
-      const count = cases.filter(c => (!from || c.received >= from) && (!to || c.received <= to)).length;
+      const count = getReportFilteredCases(from, to, '').length;
       milestones.unshift({ from, to, note, count, createdAt: new Date().toISOString() });
       saveLocal();
       renderReport();
@@ -659,12 +774,18 @@
       const idx = users.findIndex(u => u.username === username);
       if (idx >= 0) users[idx] = { username, name, pass, role }; else users.push({ username, name, pass, role });
       saveLocal();
+      if (typeof window.syncUsers === 'function') {
+        window.syncUsers(users).catch(err => console.warn('Dong bo users loi:', err));
+      }
       renderUsers();
     }
     function deleteUser(username) {
       if (username === 'admin') return;
       users = users.filter(u => u.username !== username);
       saveLocal();
+      if (typeof window.syncUsers === 'function') {
+        window.syncUsers(users).catch(err => console.warn('Dong bo users loi:', err));
+      }
       renderUsers();
     }
     function renderUsers() {
@@ -681,9 +802,10 @@
       r.onload = () => {
         try {
           const d = JSON.parse(r.result);
-          if (Array.isArray(d.cases)) cases = d.cases;
+          if (Array.isArray(d.cases)) cases = d.cases.map(normalizeCaseRecord);
           if (Array.isArray(d.milestones)) milestones = d.milestones;
           if (Array.isArray(d.users) && d.users.length) users = d.users;
+          ensureStaffAccountsFromCases(cases);
           saveLocal(); renderAll();
         } catch { alert('File JSON không hợp lệ.'); }
       };
@@ -694,10 +816,35 @@
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = filename; a.click();
     }
     function exportCSV() {
-      downloadCSV([['STT','Lĩnh vực','CQTC','Cấp ĐTV','SL YC','Số vụ GĐ','Nội dung','GĐV1','GĐV2','GĐV3','TL1','TL2','TL3','Tiếp nhận','Thời hạn','Hoàn thành','KĐ đúng','KĐ sai','Không đủ CS'], ...cases.map(c => [c.stt,c.field,c.cqtc,c.tier,c.reqCount,c.caseNo,c.content,c.gdv1,c.gdv2,c.gdv3,c.tl1,c.tl2,c.tl3,c.received,c.deadline,c.completed,c.ok,c.notOk,c.insufficient])], 'danh-sach-giam-dinh.csv');
+      downloadCSV([['STT','Lĩnh vực','CQTC','Cấp ĐTV','SL YC','Số vụ GĐ','Nội dung','GĐV1','GĐV2','GĐV3','TL1','TL2','TL3','Tiếp nhận','Thời hạn','Hoàn thành','KĐ đúng','KĐ sai','Không đủ CS'], ...cases.map(c => [sanitizeNumber(c.stt),c.field,c.cqtc,c.tier,sanitizeNumber(c.reqCount),c.caseNo,c.content,c.gdv1,c.gdv2,c.gdv3,c.tl1,c.tl2,c.tl3,fmtDate(c.received),fmtDate(c.deadline),fmtDate(c.completed),sanitizeNumber(c.ok),sanitizeNumber(c.notOk),sanitizeNumber(c.insufficient)])], 'danh-sach-giam-dinh.csv');
     }
     function exportReportCSV() {
-      downloadCSV([['STT','Số vụ GĐ','Lĩnh vực','Cấp ĐTV','Tiếp nhận','Hoàn thành','KĐ đúng','KĐ sai','Không đủ CS'], ...cases.map(c => [c.stt,c.caseNo,c.field,c.tier,c.received,c.completed,c.ok,c.notOk,c.insufficient])], 'bao-cao-giam-dinh.csv');
+      const from = document.getElementById('r-from').value;
+      const to = document.getElementById('r-to').value;
+      const tier = document.getElementById('r-tier').value;
+      const list = getReportFilteredCases(from, to, tier);
+      downloadCSV([['STT','Số vụ GĐ','Lĩnh vực','Cấp ĐTV','Tiếp nhận','Hoàn thành','Số ngày xử lý','KĐ đúng','KĐ sai','Không đủ CS','Mức độ cảnh báo'], ...list.map(c => [sanitizeNumber(c.stt),c.caseNo,c.field,c.tier,fmtDate(c.received),fmtDate(c.completed),calcDays(c),sanitizeNumber(c.ok),sanitizeNumber(c.notOk),sanitizeNumber(c.insufficient),alertInfo(c).label])], `bao-cao-${from || 'all'}-den-${to || 'all'}.csv`);
+    }
+    function exportPeriodCSV(period) {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const fmt = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      let from = '', to = '';
+      if (period === 'week') {
+        const s = new Date(now); s.setDate(now.getDate() - 6);
+        from = fmt(s); to = fmt(now);
+      } else if (period === 'month') {
+        from = fmt(new Date(now.getFullYear(), now.getMonth(), 1));
+        to = fmt(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+      } else {
+        from = `${now.getFullYear()}-01-01`;
+        to = `${now.getFullYear()}-12-31`;
+      }
+      document.getElementById('r-type').value = period;
+      document.getElementById('r-from').value = from;
+      document.getElementById('r-to').value = to;
+      renderReport();
+      exportReportCSV();
     }
     function resetSampleData() {
       if (!confirm('Nạp lại dữ liệu mẫu?')) return;
@@ -739,16 +886,21 @@
     window.refreshFromSheet = async function refreshFromSheet() {
       if (!authCreds.username) throw new Error('Chưa có thông tin đăng nhập để tải từ Sheet');
       const data = await window.api('bootstrap', {});
-      if (Array.isArray(data.cases)) cases = data.cases;
+      if (Array.isArray(data.cases)) cases = data.cases.map(normalizeCaseRecord);
       if (Array.isArray(data.milestones)) milestones = data.milestones;
       if (Array.isArray(data.users) && data.users.length) users = data.users;
+      ensureStaffAccountsFromCases(cases);
       saveLocal();
       renderAll();
       return data;
     };
 
     window.syncUpsertCase = async function syncUpsertCase(caseObj) {
-      return await window.api('upsertCase', caseObj);
+      return await window.api('upsertCase', normalizeCaseRecord(caseObj));
+    };
+
+    window.syncUsers = async function syncUsers(userList) {
+      return await window.api('saveUsers', { users: userList });
     };
   })();
   </script>
