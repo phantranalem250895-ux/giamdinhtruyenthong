@@ -133,10 +133,10 @@
             <table>
               <thead>
                 <tr>
-                  <th>STT</th><th>Lĩnh vực</th><th>CQTC, số QĐTC, ngày</th><th>Cấp Điều tra viên thụ lý</th><th>Số lượng yêu cầu</th><th>Số vụ giám định</th><th>Nội dung vụ việc</th>
-                  <th>Giám định viên 1</th><th>Giám định viên 2</th><th>Giám định viên 3</th><th>Trợ lý 1</th><th>Trợ lý 2</th><th>Trợ lý 3</th>
-                  <th>Ngày tiếp nhận</th><th>Thời hạn giám định</th><th>Ngày hoàn thành</th><th>Số ngày xử lý</th>
-                  <th>Khẳng định đúng</th><th>Khẳng định không đúng</th><th>Không đủ cơ sở</th><th>Mức độ cảnh báo</th><th class="no-print">Thao tác</th>
+                  <th>STT</th><th>Lĩnh vực</th><th>Loại hình</th><th>CQTC, số QĐTC, ngày</th><th>Cấp Điều tra viên thụ lý</th><th>Số lượng yêu cầu</th><th>Số vụ giám định</th><th>Nội dung vụ việc</th>
+<th>Giám định viên 1</th><th>Giám định viên 2</th><th>Giám định viên 3</th><th>Trợ lý 1</th><th>Trợ lý 2</th><th>Trợ lý 3</th>
+<th>Ngày tiếp nhận</th><th>Thời hạn giám định</th><th>Ngày đề nghị cung cấp mẫu</th><th>Ngày nhận được mẫu bổ sung/CV không cung cấp được mẫu</th><th>Ngày hoàn thành</th><th>Số ngày xử lý</th>
+<th>Khẳng định đúng</th><th>Khẳng định không đúng</th><th>Không đủ cơ sở</th><th>Mức độ cảnh báo</th><th class="no-print">Thao tác</th>
                 </tr>
               </thead>
               <tbody id="tbody-cases"></tbody>
@@ -205,6 +205,7 @@
         <div class="form-grid">
           <div><label>STT</label><input type="number" id="c-stt" min="1" required /></div>
           <div><label>Lĩnh vực</label><select id="c-field" onchange="autoFillCaseNo()"><option>Tài liệu</option><option>Đường vân</option><option>Số khung số máy</option><option>Hóa học</option><option>Sinh học</option><option>Khác</option></select></div>
+          <div><label>Loại hình</label><input id="c-subtype" placeholder="VD: Chữ ký, chữ viết, hình dấu, ấn phẩm..." /></div>
           <div><label>CQTC, số QĐTC, ngày</label><input id="c-cqtc" required /></div>
           <div><label>Cấp Điều tra viên thụ lý</label><input id="c-tier" required /></div>
           <div><label>Số vụ giám định</label><input id="c-caseNo" required /></div>
@@ -217,6 +218,8 @@
           <div><label>Trợ lý 3</label><input id="c-tl3" /></div>
           <div><label>Ngày tiếp nhận</label><input type="date" id="c-received" required /></div>
           <div><label>Thời hạn giám định</label><input type="date" id="c-deadline" /></div>
+          <div><label>Ngày đề nghị cung cấp mẫu</label><input type="date" id="c-sampleRequestDate" /></div>
+<div><label>Ngày nhận được mẫu bổ sung/CV không cung cấp được mẫu</label><input type="date" id="c-sampleReplyDate" /></div>
           <div><label>Ngày hoàn thành</label><input type="date" id="c-completed" /></div>
           <div><label>Khẳng định đúng</label><input type="number" id="c-ok" min="0" value="0" /></div>
           <div><label>Khẳng định không đúng</label><input type="number" id="c-notOk" min="0" value="0" /></div>
@@ -234,6 +237,8 @@
       <p class="muted" id="cm-info" style="margin-top:0;"></p>
       <form onsubmit="submitComplete(event)">
         <input type="hidden" id="cm-id" />
+        <div style="margin-bottom:10px;"><label>Ngày đề nghị cung cấp mẫu</label><input type="date" id="cm-sampleRequestDate" /></div>
+<div style="margin-bottom:10px;"><label>Ngày nhận được mẫu bổ sung/CV không cung cấp được mẫu</label><input type="date" id="cm-sampleReplyDate" /></div>
         <div style="margin-bottom:10px;"><label>Ngày hoàn thành</label><input type="date" id="cm-completed" /></div>
         <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;gap:8px;">
           <div><label>KĐ đúng</label><input type="number" id="cm-ok" min="0" value="0" /></div>
