@@ -270,7 +270,20 @@
     const fmtDate = s => { const ymd = toYMD(s); if (!ymd) return ''; const [y,m,d] = ymd.split('-'); return `${d}/${m}/${y}`; };
     const calcDays = item => { const r = parseDate(item.received), c = parseDate(item.completed); return (!r || !c) ? '' : Math.round((c - r) / 86400000); };
     const calcReqTotal = item => { const sum = sanitizeNumber(item.ok)+sanitizeNumber(item.notOk)+sanitizeNumber(item.insufficient); return sum > 0 ? sum : sanitizeNumber(item.reqCount); };
-    const normalizeCase = item => ({ ...item, stt: sanitizeNumber(item.stt)||1, reqCount: sanitizeNumber(item.reqCount), received: toYMD(item.received), deadline: toYMD(item.deadline), completed: toYMD(item.completed), ok: sanitizeNumber(item.ok), notOk: sanitizeNumber(item.notOk), insufficient: sanitizeNumber(item.insufficient) });
+    const normalizeCase = item => ({
+  ...item,
+  stt: sanitizeNumber(item.stt) || 1,
+  subtype: String(item.subtype || '').trim(),
+  reqCount: sanitizeNumber(item.reqCount),
+  received: toYMD(item.received),
+  deadline: toYMD(item.deadline),
+  sampleRequestDate: toYMD(item.sampleRequestDate),
+  sampleReplyDate: toYMD(item.sampleReplyDate),
+  completed: toYMD(item.completed),
+  ok: sanitizeNumber(item.ok),
+  notOk: sanitizeNumber(item.notOk),
+  insufficient: sanitizeNumber(item.insufficient)
+});
 
     function showLoginError(msg) { const el = document.getElementById('login-error'); el.textContent = msg; el.style.display = msg ? 'block' : 'none'; }
     function buildPC09Username(fullName, existingList = []) {
