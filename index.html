@@ -382,7 +382,29 @@
       if (tab === 'staff') renderStaff();
       if (tab === 'users') renderUsers();
     }
-    function tierGroup(tier) { const s = stripDiacritics(tier).toLowerCase(); if (s.includes('xa')||s.includes('phuong')||s.startsWith('cax')) return 'xaphuong'; if (s.startsWith('pc')||s.includes('phong')) return 'phong'; return 'khac'; }
+    function tierGroup(tier) {
+      const s = stripDiacritics(tier).toLowerCase().trim();
+      if (!s) return 'khac';
+
+      // Nhóm Phòng nghiệp vụ (PC..., Phòng...) - kiểm tra trước để không nhầm với từ khóa khác
+      if (/^pc\d*/i.test(s) || s.includes('phong ')) return 'phong';
+
+      // Nhóm Cấp xã / phường: gộp cả Công an xã (CAX...) và Công an phường (CAP...)
+      const isXaOrPhuong =
+        s.startsWith('cax') ||
+        s.startsWith('cap') ||
+        s.includes('cong an xa') ||
+        s.includes('cong an phuong') ||
+        s.includes('ca xa') ||
+        s.includes('ca phuong') ||
+        /\bxa\b/.test(s) ||
+        /\bphuong\b/.test(s) ||
+        s.includes('xa/') ||
+        s.includes('phuong/');
+      if (isXaOrPhuong) return 'xaphuong';
+
+      return 'khac';
+    }
 
     // Nâng cấp 2: Cảnh báo trong vòng 5 ngày (kể cả quá hạn)
     function alertInfo(item) {
