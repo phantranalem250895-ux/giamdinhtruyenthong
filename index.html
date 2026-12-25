@@ -56,7 +56,7 @@
     .muted { color: var(--muted); font-size: 12px; }
     .actions-cell { white-space: nowrap; }
     .actions-cell button { padding: 4px 7px; font-size: 11px; }
-    .milestone-item { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; background: #f8fafc; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .milestone-item { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; background: #f8fafc; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
     .report-table { min-width: 100%; }
     .report-table th { position: static; }
     .login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #14532d, #0f172a); padding: 16px; }
@@ -119,7 +119,7 @@
             <div><label>Từ khóa</label><input id="f-keyword" oninput="renderAll()" /></div>
             <div><label>Lĩnh vực</label><select id="f-field" onchange="renderAll()"><option value="">Tất cả</option><option>Tài liệu</option><option>Đường vân</option><option>Số khung số máy</option><option>Hóa học</option><option>Sinh học</option><option>Khác</option></select></div>
             <div><label>Phân cấp ĐTV thụ lý</label><select id="f-tier" onchange="renderAll()"><option value="">Tất cả phân cấp</option><option value="xaphuong">Cấp xã / phường</option><option value="phong">Phòng nghiệp vụ (PC...)</option><option value="khac">Tòa án / VKS / Quân đội / Khác</option></select></div>
-            <div><label>Mức độ cảnh báo</label><select id="f-alert" onchange="renderAll()"><option value="">Tất cả</option><option value="Hoàn thành">Hoàn thành</option><option value="Cảnh báo">Cảnh báo</option><option value="Chưa hoàn thành">Chưa hoàn thành</option></select></div>
+            <div><label>Mức độ cảnh báo (≤ 5 ngày)</label><select id="f-alert" onchange="renderAll()"><option value="">Tất cả</option><option value="Hoàn thành">Hoàn thành</option><option value="Cảnh báo">Cảnh báo</option><option value="Chưa hoàn thành">Chưa hoàn thành</option></select></div>
             <div class="admin-only"><label>Cán bộ tham gia</label><select id="f-staff" onchange="renderAll()"><option value="">Tất cả cán bộ</option></select></div>
             <div><label>Từ STT</label><input type="number" id="f-from-stt" min="1" oninput="renderAll()" /></div>
           </div>
@@ -153,11 +153,14 @@
             <div><label>Từ ngày</label><input type="date" id="r-from" value="2027-01-01" onchange="renderReport()" /></div>
             <div><label>Đến ngày</label><input type="date" id="r-to" value="2027-12-31" onchange="renderReport()" /></div>
             <div><label>Phân cấp ĐTV</label><select id="r-tier" onchange="renderReport()"><option value="">Tất cả phân cấp</option><option value="xaphuong">Cấp xã / phường</option><option value="phong">Phòng nghiệp vụ (PC...)</option><option value="khac">Tòa án / VKS / Quân đội / Khác</option></select></div>
+            <div><label>Từ STT mốc</label><input type="number" id="r-from-stt" min="1" placeholder="Tự động" onchange="renderReport()" /></div>
+            <div><label>Đến STT mốc</label><input type="number" id="r-to-stt" min="1" placeholder="Để trống = hết" onchange="renderReport()" /></div>
+            <div><label><input type="checkbox" id="r-use-stt" style="width:auto;margin-right:4px;" checked onchange="renderReport()" />Nối tiếp STT (chống sót vụ trễ)</label></div>
             <div class="admin-only"><label>Ghi chú cột mốc</label><input id="m-note" /></div>
             <div class="admin-only"><button type="button" class="btn-dark" style="width:100%" onclick="saveMilestone()">Lưu cột mốc báo cáo</button></div>
           </div>
           <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn-light" onclick="exportReportCSV()">Xuất CSV báo cáo hiện tại</button>
+            <button type="button" class="btn-light" onclick="exportReportCSV()">Xuất CSV báo cáo hiện tại (3 phần)</button>
             <button type="button" class="btn-light" onclick="exportPeriodCSV('week')">Xuất CSV Tuần</button>
             <button type="button" class="btn-light" onclick="exportPeriodCSV('month')">Xuất CSV Tháng</button>
             <button type="button" class="btn-light" onclick="exportPeriodCSV('year')">Xuất CSV Năm</button>
@@ -216,7 +219,7 @@
           <div><label>Trợ lý 1</label><input id="c-tl1" /></div>
           <div><label>Trợ lý 2</label><input id="c-tl2" /></div>
           <div><label>Trợ lý 3</label><input id="c-tl3" /></div>
-          <div><label>Ngày tiếp nhận</label><input type="date" id="c-received" required /></div>
+          <div><label>Ngày tiếp nhận</label><input type="date" id="c-received" required onchange="autoFillCaseNo()" /></div>
           <div><label>Thời hạn giám định</label><input type="date" id="c-deadline" /></div>
           <div><label>Ngày đề nghị cung cấp mẫu</label><input type="date" id="c-sampleRequestDate" /></div>
           <div><label>Ngày nhận được mẫu bổ sung/CV không cung cấp được mẫu</label><input type="date" id="c-sampleReplyDate" /></div>
@@ -256,7 +259,8 @@
     const USERS_KEY = 'giam_dinh_truyen_thong_users_v6';
     const SESSION_KEY = 'giam_dinh_truyen_thong_session_v6';
     const FIELD_SUFFIX = { 'Tài liệu': 'TL', 'Đường vân': 'ĐV', 'Số khung số máy': 'SKSM', 'Hóa học': 'HH', 'Sinh học': 'SH', 'Khác': 'KTS' };
-    const SAMPLE_DATA = [{ id: '1', stt: 1, field: 'Tài liệu', subtype: 'Chữ ký, chữ viết', cqtc: 'PC02, 123/QĐ-CSHS, 12/12/2026', tier: 'PC02', caseNo: '1/TL', reqCount: 5, content: 'Lừa đảo chiếm đoạt tài sản', gdv1: 'Trần Thị Xuân Thọ', gdv2: 'Minh Hoàng', gdv3: '', tl1: 'Hiền', tl2: 'Sơn', tl3: '', received: '2026-12-12', deadline: '2026-12-30', sampleRequestDate: '', sampleReplyDate: '', completed: '2026-12-24', ok: 3, notOk: 1, insufficient: 1 }];
+    const FIELDS_ORDER = ['Tài liệu', 'Đường vân', 'Số khung số máy', 'Hóa học', 'Sinh học', 'Khác'];
+    const SAMPLE_DATA = [{ id: '1', stt: 1, field: 'Tài liệu', subtype: 'Chữ ký, chữ viết', cqtc: 'PC02, 123/QĐ-CSHS, 12/12/2026', tier: 'PC02', caseNo: '01/TL/2026', reqCount: 5, content: 'Lừa đảo chiếm đoạt tài sản', gdv1: 'Trần Thị Xuân Thọ', gdv2: 'Minh Hoàng', gdv3: '', tl1: 'Hiền', tl2: 'Sơn', tl3: '', received: '2026-12-12', deadline: '2026-12-30', sampleRequestDate: '', sampleReplyDate: '', completed: '2026-12-24', ok: 3, notOk: 1, insufficient: 1 }];
 
     const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     const clone = o => JSON.parse(JSON.stringify(o));
@@ -268,7 +272,8 @@
     const toYMD = s => { if (!s) return ''; const str = String(s).trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str; const d = new Date(str); if (!isNaN(d)) return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; return ''; };
     const parseDate = s => { const ymd = toYMD(s); if (!ymd) return null; const d = new Date(ymd + 'T00:00:00'); return isNaN(d) ? null : d; };
     const fmtDate = s => { const ymd = toYMD(s); if (!ymd) return ''; const [y,m,d] = ymd.split('-'); return `${d}/${m}/${y}`; };
-    const calcDays = item => { const r = parseDate(item.received), c = parseDate(item.completed); return (!r || !c) ? '' : Math.round((c - r) / 86400000); };
+    const diffDaysYMD = (startYmd, endYmd) => { const a = parseDate(startYmd), b = parseDate(endYmd); return (!a || !b) ? '' : Math.round((b - a) / 86400000); };
+    const calcDays = item => item.completed ? diffDaysYMD(item.received, item.completed) : '';
     const calcReqTotal = item => { const sum = sanitizeNumber(item.ok)+sanitizeNumber(item.notOk)+sanitizeNumber(item.insufficient); return sum > 0 ? sum : sanitizeNumber(item.reqCount); };
     const normalizeCase = item => ({
       ...item,
@@ -284,6 +289,17 @@
       notOk: sanitizeNumber(item.notOk),
       insufficient: sanitizeNumber(item.insufficient),
       updatedAt: String(item.updatedAt || new Date().toISOString())
+    });
+    const normalizeMilestone = m => ({
+      id: String(m.id || Date.now()),
+      type: String(m.type || 'month').trim(),
+      from: toYMD(m.from),
+      to: toYMD(m.to),
+      fromStt: sanitizeNumber(m.fromStt),
+      toStt: sanitizeNumber(m.toStt),
+      note: String(m.note || '').trim(),
+      count: sanitizeNumber(m.count),
+      createdAt: String(m.createdAt || new Date().toISOString())
     });
 
     function showLoginError(msg) { const el = document.getElementById('login-error'); el.textContent = msg; el.style.display = msg ? 'block' : 'none'; }
@@ -317,7 +333,7 @@
     }
 
     let cases = (() => { try { const p = JSON.parse(safeGet(STORAGE_KEY)||'null'); return Array.isArray(p) ? p.map(normalizeCase) : clone(SAMPLE_DATA); } catch { return clone(SAMPLE_DATA); } })();
-    let milestones = (() => { try { const p = JSON.parse(safeGet(MILESTONE_KEY)||'[]'); return Array.isArray(p) ? p : []; } catch { return []; } })();
+    let milestones = (() => { try { const p = JSON.parse(safeGet(MILESTONE_KEY)||'[]'); return Array.isArray(p) ? p.map(normalizeMilestone) : []; } catch { return []; } })();
     let users = (() => { try { const p = JSON.parse(safeGet(USERS_KEY)||'null'); return Array.isArray(p)&&p.length ? p : createDefaultUsers(); } catch { return createDefaultUsers(); } })();
     let currentUser = null;
 
@@ -367,9 +383,43 @@
       if (tab === 'users') renderUsers();
     }
     function tierGroup(tier) { const s = stripDiacritics(tier).toLowerCase(); if (s.includes('xa')||s.includes('phuong')||s.startsWith('cax')) return 'xaphuong'; if (s.startsWith('pc')||s.includes('phong')) return 'phong'; return 'khac'; }
-    function alertInfo(item) { if (item.completed) return { label: 'Hoàn thành', cls: 'b-ok' }; const dl = parseDate(item.deadline); if (dl && dl < new Date(new Date().toDateString())) return { label: 'Cảnh báo', cls: 'b-warn' }; return { label: 'Chưa hoàn thành', cls: 'b-todo' }; }
-    function getNextCaseNo(field) { const suf = FIELD_SUFFIX[field]||'GD'; let max = 0; cases.forEach(c => { if (c.field===field) { const m = String(c.caseNo||'').match(/^(\d+)\s*\//); if (m && Number(m[1])>max) max = Number(m[1]); } }); return `${max+1}/${suf}`; }
-    function autoFillCaseNo() { if (!document.getElementById('c-id').value) document.getElementById('c-caseNo').value = getNextCaseNo(document.getElementById('c-field').value); }
+
+    // Nâng cấp 2: Cảnh báo trong vòng 5 ngày (kể cả quá hạn)
+    function alertInfo(item) {
+      if (item.completed) return { label: 'Hoàn thành', cls: 'b-ok' };
+      const dl = parseDate(item.deadline);
+      if (dl) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const diffDays = Math.round((dl - today) / 86400000);
+        if (diffDays <= 5) return { label: 'Cảnh báo', cls: 'b-warn' };
+      }
+      return { label: 'Chưa hoàn thành', cls: 'b-todo' };
+    }
+
+    // Nâng cấp 1: Số vụ theo năm (01/TL/2026) tự nhảy theo từng lĩnh vực + năm tiếp nhận
+    function getNextCaseNo(field, receivedVal = '') {
+      const suf = FIELD_SUFFIX[field] || 'GD';
+      const ymd = toYMD(receivedVal);
+      const year = ymd ? ymd.slice(0, 4) : String(new Date().getFullYear());
+      let max = 0;
+      cases.forEach(c => {
+        if (c.field !== field) return;
+        const raw = String(c.caseNo || '').trim();
+        const mYear = raw.match(/^(\d+)\s*\/\s*[^/\s]+\s*\/\s*(\d{4})$/);
+        if (mYear) {
+          if (mYear[2] === year) max = Math.max(max, Number(mYear[1]));
+          return;
+        }
+        const mOld = raw.match(/^(\d+)\s*\/\s*[^/\s]+$/);
+        if (mOld && toYMD(c.received).startsWith(year + '-')) max = Math.max(max, Number(mOld[1]));
+      });
+      return `${String(max + 1).padStart(2, '0')}/${suf}/${year}`;
+    }
+    function autoFillCaseNo() {
+      if (document.getElementById('c-id').value) return;
+      document.getElementById('c-caseNo').value = getNextCaseNo(document.getElementById('c-field').value, document.getElementById('c-received').value);
+    }
     function isAssignedToUser(item, user) {
       if (!user) return false;
       if (user.role === 'admin') return true;
@@ -386,8 +436,8 @@
         if (!item) {
           if (k==='stt') el.value = cases.reduce((m,c)=>Math.max(m,sanitizeNumber(c.stt)),0)+1;
           else if (k==='field') el.value = 'Tài liệu';
-          else if (k==='caseNo') el.value = getNextCaseNo('Tài liệu');
           else if (k==='received') el.value = new Date().toISOString().slice(0,10);
+          else if (k==='caseNo') el.value = getNextCaseNo('Tài liệu', new Date().toISOString().slice(0,10));
           else if (['reqCount','ok','notOk','insufficient'].includes(k)) el.value = 0;
           else el.value = '';
         } else {
@@ -560,28 +610,83 @@
       else { document.getElementById('r-from').value = '2027-01-01'; document.getElementById('r-to').value = '2027-01-07'; }
       renderReport();
     }
-    function renderReport() {
-      const from = document.getElementById('r-from').value;
-      const to = document.getElementById('r-to').value;
-      const tierF = document.getElementById('r-tier').value;
-      const rows = cases.filter(c => {
+
+    // Nâng cấp 4: Gom kỳ báo cáo theo ngày + nối tiếp STT (chống sót vụ nhập trễ)
+    function getReportBuckets() {
+      const from = document.getElementById('r-from')?.value || '';
+      const to = document.getElementById('r-to')?.value || '';
+      const tierF = document.getElementById('r-tier')?.value || '';
+      const useStt = document.getElementById('r-use-stt')?.checked ?? true;
+      const fromStt = sanitizeNumber(document.getElementById('r-from-stt')?.value);
+      const toStt = sanitizeNumber(document.getElementById('r-to-stt')?.value);
+
+      const base = cases.filter(c => {
         if (currentUser && currentUser.role !== 'admin' && !isAssignedToUser(c, currentUser)) return false;
         if (tierF && tierGroup(c.tier) !== tierF) return false;
-        const d = toYMD(c.received);
-        if (from && d && d < from) return false;
-        if (to && d && d > to) return false;
         return true;
       });
-      const doneRows = rows.filter(c => Boolean(c.completed));
-      const okSum = rows.reduce((s,c)=>s+sanitizeNumber(c.ok),0);
-      const notOkSum = rows.reduce((s,c)=>s+sanitizeNumber(c.notOk),0);
-      const insSum = rows.reduce((s,c)=>s+sanitizeNumber(c.insufficient),0);
+
+      const inDateRange = c => {
+        const d = toYMD(c.received);
+        if (!d) return false;
+        if (from && d < from) return false;
+        if (to && d > to) return false;
+        return true;
+      };
+      const inSttRange = c => {
+        const stt = sanitizeNumber(c.stt);
+        if (fromStt && stt < fromStt) return false;
+        if (toStt && stt > toStt) return false;
+        return true;
+      };
+
+      const receivedList = base.filter(c => (useStt && fromStt) ? (inDateRange(c) || inSttRange(c)) : inDateRange(c))
+        .sort((a,b) => sanitizeNumber(a.stt) - sanitizeNumber(b.stt));
+      const completedList = base.filter(c => {
+        if (!c.completed) return false;
+        const cd = toYMD(c.completed);
+        if (from && cd < from) return false;
+        if (to && cd > to) return false;
+        return true;
+      }).sort((a,b) => sanitizeNumber(a.stt) - sanitizeNumber(b.stt));
+      const pendingList = base.filter(c => {
+        if (c.completed) return false;
+        const rd = toYMD(c.received);
+        if (to && rd && rd > to) return false;
+        return true;
+      }).sort((a,b) => sanitizeNumber(a.stt) - sanitizeNumber(b.stt));
+
+      const maxSttInPeriod = receivedList.reduce((m,c) => Math.max(m, sanitizeNumber(c.stt)), 0);
+      return { from, to, tierF, fromStt, toStt, maxSttInPeriod, receivedList, completedList, pendingList };
+    }
+
+    function calcDaysForReport(item, section, endYmd) {
+      if (section === 'completed') return item.completed ? diffDaysYMD(item.received, item.completed) : '';
+      if (section === 'pending') return diffDaysYMD(item.received, endYmd || toYMD(new Date()));
+      return item.completed ? diffDaysYMD(item.received, item.completed) : diffDaysYMD(item.received, endYmd || toYMD(new Date()));
+    }
+
+    function applyMilestoneToReportForm(idx) {
+      const m = milestones[idx];
+      if (!m) return;
+      if (m.from) document.getElementById('r-from').value = toYMD(m.from);
+      if (m.to) document.getElementById('r-to').value = toYMD(m.to);
+      document.getElementById('r-from-stt').value = sanitizeNumber(m.toStt) ? sanitizeNumber(m.toStt) + 1 : '';
+      document.getElementById('r-to-stt').value = '';
+      renderReport();
+    }
+
+    function renderReport() {
+      const { to, fromStt, toStt, maxSttInPeriod, receivedList, completedList, pendingList } = getReportBuckets();
+      const okSum = completedList.reduce((s,c)=>s+sanitizeNumber(c.ok),0);
+      const notOkSum = completedList.reduce((s,c)=>s+sanitizeNumber(c.notOk),0);
+      const insSum = completedList.reduce((s,c)=>s+sanitizeNumber(c.insufficient),0);
       document.getElementById('kpi-report').innerHTML = `
-        <div class="kpi"><div class="label">Vụ tiếp nhận</div><div class="val">${rows.length}</div></div>
-        <div class="kpi"><div class="label">Vụ hoàn thành</div><div class="val">${doneRows.length}</div></div>
+        <div class="kpi"><div class="label">I. Tiếp nhận</div><div class="val">${receivedList.length}</div></div>
+        <div class="kpi"><div class="label">II. Hoàn thành</div><div class="val">${completedList.length}</div></div>
+        <div class="kpi"><div class="label">III. Đang giám định</div><div class="val">${pendingList.length}</div></div>
         <div class="kpi"><div class="label">KĐ đúng</div><div class="val">${okSum}</div></div>
-        <div class="kpi"><div class="label">KĐ không đúng</div><div class="val">${notOkSum}</div></div>
-        <div class="kpi"><div class="label">Không đủ CS</div><div class="val">${insSum}</div></div>
+        <div class="kpi"><div class="label">KĐ không đúng / Không đủ</div><div class="val">${notOkSum} / ${insSum}</div></div>
       `;
       const groups = [
         ['xaphuong', 'Cấp xã / phường'],
@@ -589,19 +694,68 @@
         ['khac', 'Tòa án / VKS / Quân đội / Khác']
       ];
       document.getElementById('tbody-report-tier').innerHTML = groups.map(([k, label]) => {
-        const sub = rows.filter(c => tierGroup(c.tier) === k);
-        const subDone = sub.filter(c => Boolean(c.completed));
-        return `<tr><td>${label}</td><td>${sub.length}</td><td>${subDone.length}</td><td>${subDone.reduce((s,c)=>s+calcReqTotal(c),0)}</td><td>${sub.reduce((s,c)=>s+sanitizeNumber(c.ok),0)}</td><td>${sub.reduce((s,c)=>s+sanitizeNumber(c.notOk),0)}</td><td>${sub.reduce((s,c)=>s+sanitizeNumber(c.insufficient),0)}</td></tr>`;
+        const subR = receivedList.filter(c => tierGroup(c.tier) === k);
+        const subC = completedList.filter(c => tierGroup(c.tier) === k);
+        return `<tr><td>${label}</td><td>${subR.length}</td><td>${subC.length}</td><td>${subC.reduce((s,c)=>s+calcReqTotal(c),0)}</td><td>${subC.reduce((s,c)=>s+sanitizeNumber(c.ok),0)}</td><td>${subC.reduce((s,c)=>s+sanitizeNumber(c.notOk),0)}</td><td>${subC.reduce((s,c)=>s+sanitizeNumber(c.insufficient),0)}</td></tr>`;
       }).join('');
-      document.getElementById('tbody-report-cases').innerHTML = rows.map(c => `<tr><td>${sanitizeNumber(c.stt)}</td><td>${esc(c.caseNo)}</td><td>${esc(c.field)}</td><td>${esc(c.subtype)}</td><td>${esc(c.tier)}</td><td>${fmtDate(c.received)}</td><td>${fmtDate(c.completed)}</td><td>${calcDays(c)}</td><td>${sanitizeNumber(c.ok)}</td><td>${sanitizeNumber(c.notOk)}</td><td>${sanitizeNumber(c.insufficient)}</td><td><span class="badge ${alertInfo(c).cls}">${alertInfo(c).label}</span></td></tr>`).join('');
-      document.getElementById('milestone-list').innerHTML = milestones.length ? milestones.map(m => `<div class="milestone-item"><div><strong>${fmtDate(m.from)} → ${fmtDate(m.to)}</strong><div class="muted">${esc(m.note || '')}</div></div><span class="badge b-ok">${sanitizeNumber(m.count)} vụ</span></div>`).join('') : '<p class="muted">Chưa có cột mốc.</p>';
+
+      document.getElementById('tbody-report-cases').innerHTML = receivedList.map(c => {
+        const sec = c.completed ? 'completed' : 'pending';
+        return `<tr><td>${sanitizeNumber(c.stt)}</td><td>${esc(c.caseNo)}</td><td>${esc(c.field)}</td><td>${esc(c.subtype)}</td><td>${esc(c.tier)}</td><td>${fmtDate(c.received)}</td><td>${fmtDate(c.completed)}</td><td>${calcDaysForReport(c, sec, to)}</td><td>${sanitizeNumber(c.ok)}</td><td>${sanitizeNumber(c.notOk)}</td><td>${sanitizeNumber(c.insufficient)}</td><td><span class="badge ${alertInfo(c).cls}">${alertInfo(c).label}</span></td></tr>`;
+      }).join('');
+
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      document.getElementById('milestone-list').innerHTML = milestones.length
+        ? milestones.map((m, i) => `
+          <div class="milestone-item">
+            <div>
+              <strong>${fmtDate(m.from)} → ${fmtDate(m.to)}</strong>
+              <span class="muted"> (STT ${sanitizeNumber(m.fromStt) || '?'} - ${sanitizeNumber(m.toStt) || '?'})</span>
+              <div class="muted">${esc(m.note || '')}</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span class="badge b-ok">${sanitizeNumber(m.count)} vụ</span>
+              <button type="button" class="btn-light" onclick="applyMilestoneToReportForm(${i})">Nối kỳ sau</button>
+              ${isAdmin ? `<button type="button" class="btn-light" onclick="deleteMilestone('${esc(m.id)}')">Xóa</button>` : ''}
+            </div>
+          </div>
+        `).join('')
+        : '<p class="muted">Chưa có cột mốc.</p>';
+      if (!fromStt && !toStt && maxSttInPeriod && document.getElementById('r-from-stt') && !document.getElementById('r-from-stt').value && milestones.length) {
+        document.getElementById('r-from-stt').value = sanitizeNumber(milestones[0].toStt) ? sanitizeNumber(milestones[0].toStt) + 1 : '';
+      }
     }
-    function saveMilestone() {
-      const from = document.getElementById('r-from').value, to = document.getElementById('r-to').value;
+
+    async function saveMilestone() {
+      const type = document.getElementById('r-type').value;
+      const from = document.getElementById('r-from').value;
+      const to = document.getElementById('r-to').value;
       const note = document.getElementById('m-note').value.trim();
-      const count = cases.filter(c => (!from || toYMD(c.received) >= from) && (!to || toYMD(c.received) <= to)).length;
-      milestones.unshift({ from, to, note, count, createdAt: new Date().toISOString() });
-      saveLocal(); renderReport();
+      const { receivedList, fromStt, maxSttInPeriod } = getReportBuckets();
+      const stts = receivedList.map(c => sanitizeNumber(c.stt)).filter(Boolean);
+      const computedFromStt = fromStt || (stts.length ? Math.min(...stts) : 1);
+      const computedToStt = sanitizeNumber(document.getElementById('r-to-stt')?.value) || maxSttInPeriod || computedFromStt;
+      const m = normalizeMilestone({
+        id: String(Date.now()),
+        type, from, to,
+        fromStt: computedFromStt,
+        toStt: computedToStt,
+        note: note || `Mốc ${type}: STT ${computedFromStt} - ${computedToStt}`,
+        count: receivedList.length,
+        createdAt: new Date().toISOString()
+      });
+      milestones.unshift(m);
+      saveLocal();
+      document.getElementById('r-from-stt').value = computedToStt + 1;
+      renderReport();
+      if (window.syncSaveMilestone) await window.syncSaveMilestone(m);
+    }
+
+    async function deleteMilestone(id) {
+      milestones = milestones.filter(m => m.id !== id);
+      saveLocal();
+      renderReport();
+      if (window.syncDeleteMilestone) await window.syncDeleteMilestone(id);
     }
 
     function renderStaff() {
@@ -649,14 +803,85 @@
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); URL.revokeObjectURL(a.href);
     }
     function csvRow(arr) { return arr.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','); }
+
     function exportCSV() {
       const headers = ['STT','Lĩnh vực','Loại hình','CQTC','Cấp ĐTV','Số lượng YC','Số vụ GĐ','Nội dung','GĐV 1','GĐV 2','GĐV 3','Trợ lý 1','Trợ lý 2','Trợ lý 3','Ngày tiếp nhận','Thời hạn','Ngày đề nghị mẫu','Ngày nhận mẫu/CV','Ngày hoàn thành','Số ngày','KĐ đúng','KĐ không đúng','Không đủ CS','Cảnh báo'];
       const lines = [csvRow(headers)];
       getFilteredCases().forEach(c => lines.push(csvRow([c.stt,c.field,c.subtype,c.cqtc,c.tier,calcReqTotal(c),c.caseNo,c.content,c.gdv1,c.gdv2,c.gdv3,c.tl1,c.tl2,c.tl3,fmtDate(c.received),fmtDate(c.deadline),fmtDate(c.sampleRequestDate),fmtDate(c.sampleReplyDate),fmtDate(c.completed),calcDays(c),c.ok,c.notOk,c.insufficient,alertInfo(c).label])));
       downloadText('giam_dinh_truyen_thong_24cot.csv', lines.join('\n'));
     }
-    function exportReportCSV() { exportCSV(); }
-    function exportPeriodCSV(type) { document.getElementById('r-type').value = type; applyReportPeriodPreset(); exportCSV(); }
+
+    // Nâng cấp 3: Xuất CSV tách 3 phần (I. Tiếp nhận, II. Hoàn thành, III. Đang giám định) + 2 bảng tổng hợp cuối
+    function exportReportCSV() {
+      const { from, to, tierF, fromStt, toStt, maxSttInPeriod, receivedList, completedList, pendingList } = getReportBuckets();
+      const periodType = document.getElementById('r-type')?.value || 'month';
+      const tierLabel = tierF === 'xaphuong' ? 'Cấp xã / phường' : tierF === 'phong' ? 'Phòng nghiệp vụ' : tierF === 'khac' ? 'Tòa án / VKS / Quân đội / Khác' : 'Tất cả phân cấp';
+      const caseHeaders = [
+        'STT','Lĩnh vực','Loại hình','CQTC, số QĐTC, ngày','Cấp ĐTV thụ lý','Số lượng yêu cầu','Số vụ giám định','Nội dung vụ việc',
+        'GĐV 1','GĐV 2','GĐV 3','Trợ lý 1','Trợ lý 2','Trợ lý 3',
+        'Ngày tiếp nhận','Thời hạn giám định','Ngày đề nghị cung cấp mẫu','Ngày nhận mẫu bổ sung/CV','Ngày hoàn thành','Số ngày xử lý',
+        'Khẳng định đúng','Khẳng định không đúng','Không đủ cơ sở','Mức độ cảnh báo'
+      ];
+      const toRow = (c, sec) => csvRow([
+        sanitizeNumber(c.stt), c.field, c.subtype, c.cqtc, c.tier, calcReqTotal(c), c.caseNo, c.content,
+        c.gdv1, c.gdv2, c.gdv3, c.tl1, c.tl2, c.tl3,
+        fmtDate(c.received), fmtDate(c.deadline), fmtDate(c.sampleRequestDate), fmtDate(c.sampleReplyDate), fmtDate(c.completed),
+        calcDaysForReport(c, sec, to), sanitizeNumber(c.ok), sanitizeNumber(c.notOk), sanitizeNumber(c.insufficient), alertInfo(c).label
+      ]);
+
+      const lines = [
+        csvRow(['BÁO CÁO KỲ', periodType, 'Từ ngày', fmtDate(from), 'Đến ngày', fmtDate(to), 'Phân cấp', tierLabel, 'Dải STT', `${fromStt || '-'} -> ${toStt || maxSttInPeriod || '-'}`]),
+        '',
+        csvRow(['PHẦN I. TIẾP NHẬN']),
+        csvRow(caseHeaders),
+        ...(receivedList.length ? receivedList.map(c => toRow(c, 'received')) : [csvRow(['', 'Không có vụ tiếp nhận'])]),
+        '',
+        csvRow(['PHẦN II. HOÀN THÀNH']),
+        csvRow(caseHeaders),
+        ...(completedList.length ? completedList.map(c => toRow(c, 'completed')) : [csvRow(['', 'Không có vụ hoàn thành'])]),
+        '',
+        csvRow(['PHẦN III. ĐANG GIÁM ĐỊNH']),
+        csvRow(caseHeaders),
+        ...(pendingList.length ? pendingList.map(c => toRow(c, 'pending')) : [csvRow(['', 'Không có vụ đang giám định'])]),
+        '',
+        csvRow(['BẢNG TỔNG HỢP THEO TỪNG LĨNH VỰC']),
+        csvRow(['Lĩnh vực','Số vụ tiếp nhận','Số vụ hoàn thành','Số vụ đang giám định','Tổng YC hoàn thành','Khẳng định đúng','Khẳng định không đúng','Không đủ cơ sở'])
+      ];
+
+      let sR=0, sC=0, sP=0, sReq=0, sOk=0, sNo=0, sIns=0;
+      FIELDS_ORDER.forEach(f => {
+        const r = receivedList.filter(x=>x.field===f).length;
+        const c = completedList.filter(x=>x.field===f).length;
+        const p = pendingList.filter(x=>x.field===f).length;
+        const doneSub = completedList.filter(x=>x.field===f);
+        const req = doneSub.reduce((s,x)=>s+calcReqTotal(x),0);
+        const ok = doneSub.reduce((s,x)=>s+sanitizeNumber(x.ok),0);
+        const no = doneSub.reduce((s,x)=>s+sanitizeNumber(x.notOk),0);
+        const ins = doneSub.reduce((s,x)=>s+sanitizeNumber(x.insufficient),0);
+        sR+=r; sC+=c; sP+=p; sReq+=req; sOk+=ok; sNo+=no; sIns+=ins;
+        lines.push(csvRow([f, r, c, p, req, ok, no, ins]));
+      });
+      lines.push(csvRow(['TỔNG CỘNG', sR, sC, sP, sReq, sOk, sNo, sIns]), '');
+
+      lines.push(csvRow(['BẢNG TỔNG HỢP THEO 3 NHÓM PHÂN CẤP ĐIỀU TRA VIÊN']), csvRow(['Phân cấp','Số vụ tiếp nhận','Số vụ hoàn thành','Số vụ đang giám định','Tổng YC hoàn thành','Khẳng định đúng','Khẳng định không đúng','Không đủ cơ sở']));
+      let gR=0, gC=0, gP=0, gReq=0, gOk=0, gNo=0, gIns=0;
+      [['xaphuong','Cấp xã / phường'],['phong','Phòng nghiệp vụ'],['khac','Tòa án / Viện kiểm sát / Quân đội / Khác']].forEach(([k, lbl]) => {
+        const r = receivedList.filter(x=>tierGroup(x.tier)===k).length;
+        const c = completedList.filter(x=>tierGroup(x.tier)===k).length;
+        const p = pendingList.filter(x=>tierGroup(x.tier)===k).length;
+        const doneSub = completedList.filter(x=>tierGroup(x.tier)===k);
+        const req = doneSub.reduce((s,x)=>s+calcReqTotal(x),0);
+        const ok = doneSub.reduce((s,x)=>s+sanitizeNumber(x.ok),0);
+        const no = doneSub.reduce((s,x)=>s+sanitizeNumber(x.notOk),0);
+        const ins = doneSub.reduce((s,x)=>s+sanitizeNumber(x.insufficient),0);
+        gR+=r; gC+=c; gP+=p; gReq+=req; gOk+=ok; gNo+=no; gIns+=ins;
+        lines.push(csvRow([lbl, r, c, p, req, ok, no, ins]));
+      });
+      lines.push(csvRow(['TỔNG CỘNG', gR, gC, gP, gReq, gOk, gNo, gIns]));
+
+      downloadText(`bao-cao-${periodType}-${from||'start'}-den-${to||'end'}.csv`, lines.join('\n'));
+    }
+    function exportPeriodCSV(type) { document.getElementById('r-type').value = type; applyReportPeriodPreset(); exportReportCSV(); }
     function exportJSON() { downloadText('giam_dinh_backup.json', JSON.stringify({ cases, milestones, users }, null, 2), 'application/json'); }
     function importJSON(e) {
       const f = e.target.files?.[0]; if (!f) return;
@@ -665,7 +890,7 @@
         try {
           const d = JSON.parse(r.result);
           if (Array.isArray(d.cases)) cases = d.cases.map(normalizeCase);
-          if (Array.isArray(d.milestones)) milestones = d.milestones;
+          if (Array.isArray(d.milestones)) milestones = d.milestones.map(normalizeMilestone);
           if (Array.isArray(d.users) && d.users.length) users = d.users;
           saveLocal(); renderAll();
         } catch { alert('File JSON không hợp lệ.'); }
@@ -675,7 +900,7 @@
     function resetSampleData() { if (!confirm('Nạp lại dữ liệu mẫu?')) return; cases = clone(SAMPLE_DATA); users = createDefaultUsers(); saveLocal(); renderAll(); }
 
     // Đồng bộ Google Sheets (/exec)
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwPvBwcaYouNO_vsAmYVSUdcp2njcAKbqLmDatkuweVuk8wCbtH2BjJcLPpGk0VdFDS/exec';
+    const API_URL = 'YOUR_GAS_WEBAPP_EXEC_URL';
     let apiAuth = { username: '', pass: '' };
     window.setApiAuth = (u, p) => { apiAuth = { username: String(u||'').trim().toLowerCase(), pass: String(p||'').trim() }; };
 
@@ -695,7 +920,7 @@
       const data = await apiPost('bootstrap');
       if (!data) return;
       if (Array.isArray(data.cases)) cases = data.cases.map(normalizeCase);
-      if (Array.isArray(data.milestones)) milestones = data.milestones;
+      if (Array.isArray(data.milestones)) milestones = data.milestones.map(normalizeMilestone);
       if (Array.isArray(data.users) && data.users.length) {
         const merged = [...users];
         data.users.forEach(su => {
@@ -724,10 +949,27 @@
 
     window.syncSaveUsers = async function(list) {
       try {
-        const data = await apiPost('saveUsers', { users: list });
-        if (data && Array.isArray(data.users)) saveLocal();
+        await apiPost('saveUsers', { users: list });
       } catch (err) {
         alert('Chưa lưu tài khoản lên Google Sheets: ' + (err.message || err));
+      }
+    };
+
+    window.syncSaveMilestone = async function(m) {
+      try {
+        const data = await apiPost('saveMilestone', normalizeMilestone(m));
+        if (data && Array.isArray(data.milestones)) { milestones = data.milestones.map(normalizeMilestone); saveLocal(); renderReport(); }
+      } catch (err) {
+        console.warn('Lưu cột mốc Sheet:', err);
+      }
+    };
+
+    window.syncDeleteMilestone = async function(id) {
+      try {
+        const data = await apiPost('deleteMilestone', { id });
+        if (data && Array.isArray(data.milestones)) { milestones = data.milestones.map(normalizeMilestone); saveLocal(); renderReport(); }
+      } catch (err) {
+        console.warn('Xóa cột mốc Sheet:', err);
       }
     };
 
