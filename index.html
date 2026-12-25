@@ -900,7 +900,7 @@
     function resetSampleData() { if (!confirm('Nạp lại dữ liệu mẫu?')) return; cases = clone(SAMPLE_DATA); users = createDefaultUsers(); saveLocal(); renderAll(); }
 
     // Đồng bộ Google Sheets (/exec)
-    const API_URL = 'YOUR_GAS_WEBAPP_EXEC_URL';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzkD90dri4VQNjRpz5RZf3hH9ph9Gi-syJEyjj6U8mnZDugKW3F570ElPVlPOlHu7Yx/exec';
     let apiAuth = { username: '', pass: '' };
     window.setApiAuth = (u, p) => { apiAuth = { username: String(u||'').trim().toLowerCase(), pass: String(p||'').trim() }; };
 
