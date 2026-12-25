@@ -340,23 +340,54 @@
     function saveLocal() { safeSet(STORAGE_KEY, JSON.stringify(cases)); safeSet(MILESTONE_KEY, JSON.stringify(milestones)); safeSet(USERS_KEY, JSON.stringify(users)); }
     function resetAuthStorage() { try { localStorage.removeItem(USERS_KEY); sessionStorage.removeItem(SESSION_KEY); } catch {} users = createDefaultUsers(); ensureStaffAccountsFromCases(cases); saveLocal(); currentUser = null; if (window.setApiAuth) window.setApiAuth('', ''); showLoginError('Đã khôi phục admin / 123456.'); applyAuthUI(); }
 
-    async function handleLogin(e) {
-      if (e && e.preventDefault) e.preventDefault();
-      const un = (document.getElementById('l-user').value || '').trim().toLowerCase();
-      const pw = (document.getElementById('l-pass').value || '').trim();
-      let found = users.find(u => u.username === un && u.pass === pw);
-      if (!found && un === 'admin' && pw === '123456') found = { username: 'admin', name: 'Quản trị (Chỉ huy)', pass: '123456', role: 'admin' };
-      if (!found) { showLoginError('Sai tên đăng nhập hoặc mật khẩu.'); return; }
-      showLoginError('');
-      currentUser = found;
-      if (window.setApiAuth) window.setApiAuth(found.username, found.pass || '');
-      try { sessionStorage.setItem(SESSION_KEY, found.username); } catch {}
-      document.getElementById('l-pass').value = '';
-      applyAuthUI();
-      if (window.refreshFromSheet) {
-        try { await window.refreshFromSheet(); } catch (err) { console.warn('Bootstrap:', err); }
+   async function handleLogin(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  const un = (document.getElementById('l-user').value || '').trim().toLowerCase();
+  const pw = (document.getElementById('l-pass').value || '').trim();
+
+  // 1. Thử xác thực trực tiếp trên Google Sheets (hoạt động trên mọi thiết bị mới)
+  if (typeof API_URL !== 'undefined' && API_URL && !API_URL.startsWith('YOUR_')) {
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'login', username: un, pass: pw })
+      });
+      const data = await res.json();
+      if (data && data.ok && data.user) {
+        showLoginError('');
+        currentUser = { ...data.user, pass: pw };
+        if (window.setApiAuth) window.setApiAuth(currentUser.username, pw);
+        try { sessionStorage.setItem(SESSION_KEY, currentUser.username); } catch {}
+        document.getElementById('l-pass').value = '';
+        applyAuthUI();
+        if (window.refreshFromSheet) {
+          try { await window.refreshFromSheet(); } catch (err) { console.warn('Bootstrap:', err); }
+        }
+        return;
       }
+    } catch (err) {
+      console.warn('Login API fallback:', err);
     }
+  }
+
+  // 2. Dự phòng offline nếu mất mạng
+  let found = users.find(u => u.username === un && String(u.pass || '').trim() === pw);
+  if (!found && un === 'admin' && pw === '123456') {
+    found = { username: 'admin', name: 'Quản trị (Chỉ huy)', pass: '123456', role: 'admin' };
+  }
+  if (!found) {
+    showLoginError('Sai tên đăng nhập hoặc mật khẩu.');
+    return;
+  }
+
+  showLoginError('');
+  currentUser = found;
+  if (window.setApiAuth) window.setApiAuth(found.username, found.pass || '');
+  try { sessionStorage.setItem(SESSION_KEY, found.username); } catch {}
+  document.getElementById('l-pass').value = '';
+  applyAuthUI();
+}
     function logout() { currentUser = null; if (window.setApiAuth) window.setApiAuth('', ''); try { sessionStorage.removeItem(SESSION_KEY); } catch {} applyAuthUI(); }
     function restoreSession() {
       try { const u = sessionStorage.getItem(SESSION_KEY); if (u) currentUser = users.find(x => x.username === u) || null; } catch {}
@@ -922,7 +953,7 @@
     function resetSampleData() { if (!confirm('Nạp lại dữ liệu mẫu?')) return; cases = clone(SAMPLE_DATA); users = createDefaultUsers(); saveLocal(); renderAll(); }
 
     // Đồng bộ Google Sheets (/exec)
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzkD90dri4VQNjRpz5RZf3hH9ph9Gi-syJEyjj6U8mnZDugKW3F570ElPVlPOlHu7Yx/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwC1r0zt5Lt-RDa46F25a61X0pceTERxoQBISpKgJUF-PDlxMcMvfuiu4sabHSvU5Ve/exec';
     let apiAuth = { username: '', pass: '' };
     window.setApiAuth = (u, p) => { apiAuth = { username: String(u||'').trim().toLowerCase(), pass: String(p||'').trim() }; };
 
