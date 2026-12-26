@@ -335,28 +335,25 @@
       font-weight:700 !important;
       color:#14532d !important;
     }
-    /* Căn giữa đều toàn bộ tiêu đề cột & thu gọn cột mẫu bổ sung */
+    /* Các cột tiêu đề khác giữ 1 dòng, căn giữa đều */
     #app thead th,
     #app th{
+      white-space:nowrap !important;
       text-align:center !important;
       vertical-align:middle !important;
-      white-space:normal !important;
       line-height:1.25 !important;
-      padding:10px 8px !important;
+      padding:10px 10px !important;
     }
-    #app thead th > *,
-    #app th > *{
-      display:inline-flex !important;
-      align-items:center !important;
-      justify-content:center !important;
-      text-align:center !important;
-      width:100%;
-    }
+
+    /* Riêng cột "Ngày nhận được mẫu bổ sung/CV không cung cấp được mẫu" cho phép 2 dòng gọn gàng */
+    #app thead th:nth-child(18),
     #app th[data-col*="bo_sung"],
     #app th[data-col*="mau"],
     #app th.col-mau-bo-sung{
-      max-width:175px !important;
-      width:175px !important;
+      white-space:normal !important;
+      min-width:195px !important;
+      max-width:235px !important;
+      line-height:1.25 !important;
     }
   </style>
 </head>
