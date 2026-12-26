@@ -88,8 +88,8 @@
       border-bottom:4px solid #c9a227;
     }
     .kths-logo-ring{
-      width:124px;
-      height:124px;
+      width:128px;
+      height:128px;
       margin:0 auto 16px;
       border-radius:50%;
       background:#ffffff;
@@ -105,19 +105,19 @@
       width:100%;
       height:100%;
       object-fit:contain;
-      border-radius:0;
+      display:block;
     }
-    .kths-pill{
+    kths-pill{
       display:flex;
       align-items:center;
       justify-content:space-between;
-      gap:12px;
-      padding:12px 20px;
+      gap:10px;
+      padding:12px 18px;
       border-radius:999px;
-      border:1.5px solid rgba(242,208,107,.75);
+      border:1.5px solid rgba(242,208,107,.85);
       background:rgba(255,255,255,.06);
       margin:0 auto 16px;
-      max-width:490px;
+      max-width:520px;
     }
     .kths-star{
       color:#f2d06b;
@@ -126,12 +126,14 @@
       flex:0 0 auto;
     }
     .kths-unit-title{
-      font-size:21px;
+      font-size:24px;
       font-weight:800;
-      letter-spacing:.4px;
-      line-height:1.25;
+      letter-spacing:.5px;
+      line-height:1.2;
       text-transform:uppercase;
-      text-shadow:0 2px 4px rgba(0,0,0,.25);
+      color:#facc15;
+      white-space:nowrap;
+      text-shadow:0 2px 6px rgba(0,0,0,.35);
     }
     .kths-sys-title{
       font-size:20px;
@@ -211,11 +213,9 @@
       font-size:14px;
       color:#4b5563;
     }
-    @media (max-width:520px){
-      .kths-hero{padding:20px 14px 18px;}
-      .kths-unit-title{font-size:16px;}
-      .kths-sys-title{font-size:16px;}
-      .kths-body{padding:20px 16px 16px;}
+    @media (max-width:560px){
+      .kths-pill{padding:10px 12px;gap:6px;}
+      .kths-unit-title{font-size:15px;letter-spacing:.2px;}
     }
   </style>
 </head>
@@ -224,11 +224,11 @@
     <div class="kths-card">
       <div class="kths-hero">
         <div class="kths-logo-ring">
-          <img src="./1798250192549_5050923105021165837_5050923105021165837_8e623c207e97131b101dc407e47cacc5.png" alt="Logo Kỹ thuật hình sự" />
+          <img src="logo-kths.png" alt="Logo Kỹ thuật hình sự" onerror="this.style.display='none';this.parentElement.dataset.missing='1';" />
         </div>
         <div class="kths-pill">
           <span class="kths-star">★</span>
-          <div class="kths-unit-title">PHÒNG KỸ THUẬT<br/>HÌNH SỰ</div>
+          <div class="kths-unit-title">PHÒNG KỸ THUẬT HÌNH SỰ</div>
           <span class="kths-star">★</span>
         </div>
         <h1 class="kths-sys-title">GIÁM ĐỊNH TRUYỀN THỐNG</h1>
