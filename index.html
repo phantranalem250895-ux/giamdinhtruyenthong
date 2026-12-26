@@ -335,6 +335,29 @@
       font-weight:700 !important;
       color:#14532d !important;
     }
+    /* Căn giữa đều toàn bộ tiêu đề cột & thu gọn cột mẫu bổ sung */
+    #app thead th,
+    #app th{
+      text-align:center !important;
+      vertical-align:middle !important;
+      white-space:normal !important;
+      line-height:1.25 !important;
+      padding:10px 8px !important;
+    }
+    #app thead th > *,
+    #app th > *{
+      display:inline-flex !important;
+      align-items:center !important;
+      justify-content:center !important;
+      text-align:center !important;
+      width:100%;
+    }
+    #app th[data-col*="bo_sung"],
+    #app th[data-col*="mau"],
+    #app th.col-mau-bo-sung{
+      max-width:175px !important;
+      width:175px !important;
+    }
   </style>
 </head>
 <body>
@@ -429,7 +452,7 @@
                 <tr>
                   <th>STT</th><th>Lĩnh vực</th><th>Loại hình</th><th>CQTC, số QĐTC, ngày</th><th>Cấp Điều tra viên thụ lý</th><th>Số lượng yêu cầu</th><th>Số vụ giám định</th><th>Nội dung vụ việc</th>
                   <th>Giám định viên 1</th><th>Giám định viên 2</th><th>Giám định viên 3</th><th>Trợ lý 1</th><th>Trợ lý 2</th><th>Trợ lý 3</th>
-                  <th>Ngày tiếp nhận</th><th>Thời hạn giám định</th><th>Ngày đề nghị cung cấp mẫu</th><th>Ngày nhận được mẫu bổ sung/CV không cung cấp được mẫu</th><th>Ngày hoàn thành</th><th>Số ngày xử lý</th>
+                  <th>Ngày tiếp nhận</th><th>Thời hạn giám định</th><th>Ngày đề nghị cung cấp mẫu</th><th>Ngày nhận được mẫu bổ sung/<br>CV không cung cấp được mẫu</th><th>Ngày hoàn thành</th><th>Số ngày xử lý</th>
                   <th>Khẳng định đúng</th><th>Khẳng định không đúng</th><th>Không đủ cơ sở</th><th>Mức độ cảnh báo</th><th class="no-print">Thao tác</th>
                 </tr>
               </thead>
