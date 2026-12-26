@@ -66,21 +66,201 @@
     .login-hint { margin-top: 14px; padding: 10px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; font-size: 11.5px; color: #14532d; line-height: 1.5; }
     .err-msg { color: #991b1b; background: #fee2e2; border: 1px solid #fecaca; padding: 8px 10px; border-radius: 6px; font-size: 12px; margin-bottom: 10px; display: none; word-break: break-word; }
     @media print { header, .tabs, .no-print { display: none !important; } body { background: #fff; } .card { border: none; padding: 0; } .table-wrap { max-height: none; overflow: visible; } }
+  /* Giao diện đăng nhập KTHS */
+    .login-screen.kths-theme{
+      background:linear-gradient(180deg,#e9efe6 0%,#dfe8dc 100%);
+      padding:16px;
+    }
+    .kths-card{
+      width:100%;
+      max-width:560px;
+      background:#ffffff;
+      border:3px solid #d4af37;
+      border-radius:18px;
+      overflow:hidden;
+      box-shadow:0 16px 40px rgba(15,23,42,.18);
+    }
+    .kths-hero{
+      background:linear-gradient(180deg,#1f6f36 0%,#14532d 100%);
+      padding:26px 22px 24px;
+      text-align:center;
+      color:#ffffff;
+      border-bottom:4px solid #c9a227;
+    }
+    .kths-logo-ring{
+      width:124px;
+      height:124px;
+      margin:0 auto 16px;
+      border-radius:50%;
+      background:#ffffff;
+      padding:8px;
+      border:3px solid #f2d06b;
+      box-shadow:0 8px 20px rgba(0,0,0,.22);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+    }
+    .kths-logo-ring img{
+      width:100%;
+      height:100%;
+      object-fit:contain;
+      border-radius:0;
+    }
+    .kths-pill{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:12px 20px;
+      border-radius:999px;
+      border:1.5px solid rgba(242,208,107,.75);
+      background:rgba(255,255,255,.06);
+      margin:0 auto 16px;
+      max-width:490px;
+    }
+    .kths-star{
+      color:#f2d06b;
+      font-size:18px;
+      line-height:1;
+      flex:0 0 auto;
+    }
+    .kths-unit-title{
+      font-size:21px;
+      font-weight:800;
+      letter-spacing:.4px;
+      line-height:1.25;
+      text-transform:uppercase;
+      text-shadow:0 2px 4px rgba(0,0,0,.25);
+    }
+    .kths-sys-title{
+      font-size:20px;
+      font-weight:800;
+      letter-spacing:.3px;
+      text-transform:uppercase;
+      margin:0;
+    }
+    .kths-body{
+      padding:26px 28px 20px;
+      background:#ffffff;
+    }
+    .kths-field{
+      margin-bottom:18px;
+    }
+    .kths-field label{
+      display:block;
+      font-size:13px;
+      font-weight:700;
+      letter-spacing:.5px;
+      text-transform:uppercase;
+      color:#1f2937;
+      margin-bottom:8px;
+    }
+    .kths-input-wrap{
+      position:relative;
+      display:flex;
+      align-items:center;
+    }
+    .kths-input-icon{
+      position:absolute;
+      left:14px;
+      color:#6b7280;
+      font-size:15px;
+      pointer-events:none;
+    }
+    .kths-input-wrap input{
+      width:100%;
+      padding:13px 14px 13px 42px !important;
+      border:1.5px solid #cbd5e1 !important;
+      border-radius:10px !important;
+      font-size:15px !important;
+      background:#ffffff !important;
+      color:#111827 !important;
+    }
+    .kths-input-wrap input:focus{
+      outline:none;
+      border-color:#15803d !important;
+      box-shadow:0 0 0 3px rgba(21,128,61,.14);
+    }
+    .kths-submit{
+      width:100%;
+      margin-top:6px;
+      padding:14px 18px;
+      border:none;
+      border-radius:10px;
+      background:linear-gradient(180deg,#1f6f36 0%,#14532d 100%);
+      color:#ffffff;
+      font-size:16px;
+      font-weight:700;
+      letter-spacing:.4px;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      box-shadow:0 6px 16px rgba(20,83,45,.28);
+    }
+    .kths-submit:hover{
+      filter:brightness(1.05);
+    }
+    .kths-footer{
+      margin-top:24px;
+      padding-top:16px;
+      border-top:1px solid #e5e7eb;
+      text-align:center;
+      font-size:14px;
+      color:#4b5563;
+    }
+    @media (max-width:520px){
+      .kths-hero{padding:20px 14px 18px;}
+      .kths-unit-title{font-size:16px;}
+      .kths-sys-title{font-size:16px;}
+      .kths-body{padding:20px 16px 16px;}
+    }
   </style>
 </head>
 <body>
-  <div id="login-screen" class="login-screen">
-    <div class="login-box">
-      <h1>GIÁM ĐỊNH TRUYỀN THỐNG</h1>
-      <p>Đăng nhập để theo dõi &amp; cập nhật kết quả vụ việc</p>
-      <div id="login-error" class="err-msg"></div>
-      <form id="login-form" onsubmit="handleLogin(event)">
-        <div style="margin-bottom:10px;"><label>Tên đăng nhập</label><input id="l-user" required autocomplete="username" /></div>
-        <div style="margin-bottom:14px;"><label>Mật khẩu</label><input id="l-pass" type="password" required autocomplete="current-password" /></div>
-        <button id="btn-login" type="submit" class="btn-dark" style="width:100%;justify-content:center;padding:10px;font-size:13px;">Đăng nhập</button>
-        
-      </form>
-      
+  <div id="login-screen" class="login-screen kths-theme">
+    <div class="kths-card">
+      <div class="kths-hero">
+        <div class="kths-logo-ring">
+          <img src="./1798250192549_5050923105021165837_5050923105021165837_8e623c207e97131b101dc407e47cacc5.png" alt="Logo Kỹ thuật hình sự" />
+        </div>
+        <div class="kths-pill">
+          <span class="kths-star">★</span>
+          <div class="kths-unit-title">PHÒNG KỸ THUẬT<br/>HÌNH SỰ</div>
+          <span class="kths-star">★</span>
+        </div>
+        <h1 class="kths-sys-title">GIÁM ĐỊNH TRUYỀN THỐNG</h1>
+      </div>
+
+      <div class="kths-body">
+        <div id="login-error" class="err-msg"></div>
+        <form id="login-form" onsubmit="handleLogin(event)">
+          <div class="kths-field">
+            <label for="l-user">TÊN ĐĂNG NHẬP</label>
+            <div class="kths-input-wrap">
+              <span class="kths-input-icon">👤</span>
+              <input id="l-user" required autocomplete="username" placeholder="Nhập tên đăng nhập..." />
+            </div>
+          </div>
+
+          <div class="kths-field">
+            <label for="l-pass">MẬT KHẨU</label>
+            <div class="kths-input-wrap">
+              <span class="kths-input-icon">🔒</span>
+              <input id="l-pass" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu..." />
+            </div>
+          </div>
+
+          <button id="btn-login" type="submit" class="kths-submit">
+            <span>➔]</span>
+            <span>ĐĂNG NHẬP HỆ THỐNG</span>
+          </button>
+        </form>
+
+        <div class="kths-footer">Creator by Phan Tran A Lem</div>
+      </div>
     </div>
   </div>
 
