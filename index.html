@@ -1251,11 +1251,19 @@
     function csvRow(arr) { return arr.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','); }
 
     function exportCSV() {
-      const headers = ['STT','Lĩnh vực','Loại hình','CQTC','Cấp ĐTV','Số lượng YC','Số vụ GĐ','Nội dung','GĐV 1','GĐV 2','GĐV 3','Trợ lý 1','Trợ lý 2','Trợ lý 3','Ngày tiếp nhận','Thời hạn','Ngày đề nghị mẫu','Ngày nhận mẫu/CV','Ngày hoàn thành','Số ngày','KĐ đúng','KĐ không đúng','Không đủ CS','Cảnh báo'];
-      const lines = [csvRow(headers)];
-      getFilteredCases().forEach(c => lines.push(csvRow([c.stt,c.field,c.subtype,c.cqtc,c.tier,calcReqTotal(c),c.caseNo,c.content,c.gdv1,c.gdv2,c.gdv3,c.tl1,c.tl2,c.tl3,fmtDate(c.received),fmtDate(c.deadline),fmtDate(c.sampleRequestDate),fmtDate(c.sampleReplyDate),fmtDate(c.completed),calcDays(c),c.ok,c.notOk,c.insufficient,alertInfo(c).label])));
-      downloadText('giam_dinh_truyen_thong_24cot.csv', lines.join('\n'));
-    }
+  if (typeof exportReportCSV === 'function' && typeof getFilteredCases === 'function') {
+    const filtered = getFilteredCases();
+    const receivedList = filtered.filter(x => x.receivedDate);
+    const completedList = filtered.filter(x => x.completedDate);
+    const pendingList = filtered.filter(x => x.receivedDate && !x.completedDate);
+    const fromVal = document.getElementById('fromDate')?.value || '';
+    const toVal = document.getElementById('toDate')?.value || '';
+    const periodType = document.getElementById('periodType')?.value || 'custom';
+    exportReportCSV(fromVal, toVal, periodType, receivedList, completedList, pendingList);
+    return;
+  }
+  // ... giữ code cũ làm dự phòng
+}
 
     // Nâng cấp 3: Xuất CSV tách 3 phần (I. Tiếp nhận, II. Hoàn thành, III. Đang giám định) + 2 bảng tổng hợp cuối
     function exportReportCSV() {
@@ -1293,6 +1301,32 @@
         csvRow(['BẢNG TỔNG HỢP THEO TỪNG LĨNH VỰC']),
         csvRow(['Lĩnh vực','Số vụ tiếp nhận','Số vụ hoàn thành','Số vụ đang giám định','Tổng YC hoàn thành','Khẳng định đúng','Khẳng định không đúng','Không đủ cơ sở'])
       ];
+      '',
+    csvRow(['PHẦN IV. BẢNG TỔNG HỢP PHÂN CẤP THEO 3 NHÓM ĐIỀU TRA VIÊN']),
+    csvRow(['Nhóm điều tra viên', 'Tiếp nhận', 'Hoàn thành', 'Đang giám định', 'Tổng YC hoàn thành', 'Khẳng định đúng', 'Khẳng định không đúng', 'Không đủ cơ sở']),
+    ...(['tier1', 'tier2', 'tier3'].map((tKey, idx) => {
+      const label = idx === 0 ? 'Nhóm 1 (Cấp xã / phường)' : idx === 1 ? 'Nhóm 2 (Phòng nghiệp vụ)' : 'Nhóm 3 (Tòa án / VKS / Quân đội / Khác)';
+      const matchTier = (x) => (x.tier || x.cap || '') === tKey;
+      const rCnt = receivedList.filter(matchTier).length;
+      const cCnt = completedList.filter(matchTier).length;
+      const pCnt = pendingList.filter(matchTier).length;
+      const cItems = completedList.filter(matchTier);
+      const sumYes = cItems.reduce((s, x) => s + (Number(x.yes) || 0), 0);
+      const sumNo = cItems.reduce((s, x) => s + (Number(x.no) || 0), 0);
+      const sumIns = cItems.reduce((s, x) => s + (Number(x.insufficient) || 0), 0);
+      const sumYc = sumYes + sumNo + sumIns;
+      return csvRow([label, rCnt, cCnt, pCnt, sumYc, sumYes, sumNo, sumIns]);
+    })),
+    csvRow([
+      'Tổng cộng',
+      receivedList.length,
+      completedList.length,
+      pendingList.length,
+      completedList.reduce((s, x) => s + (Number(x.yes) || 0) + (Number(x.no) || 0) + (Number(x.insufficient) || 0), 0),
+      completedList.reduce((s, x) => s + (Number(x.yes) || 0), 0),
+      completedList.reduce((s, x) => s + (Number(x.no) || 0), 0),
+      completedList.reduce((s, x) => s + (Number(x.insufficient) || 0), 0)
+    ])
 
       let sR=0, sC=0, sP=0, sReq=0, sOk=0, sNo=0, sIns=0;
       FIELDS_ORDER.forEach(f => {
