@@ -382,7 +382,7 @@
     <div class="modal sm">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h2 style="margin:0;color:var(--primary);">Cập nhật tình trạng hoàn thành</h2><button type="button" class="btn-light" onclick="closeCompleteModal()">Đóng</button></div>
       <p class="muted" id="cm-info" style="margin-top:0;"></p>
-      <form onsubmit="submitComplete(event)">
+      <form id="complete-form" onsubmit="submitComplete(event)">
         <input type="hidden" id="cm-id" />
         <div style="margin-bottom:10px;"><label>Ngày đề nghị cung cấp mẫu</label><input type="date" id="cm-sampleRequestDate" /></div>
         <div style="margin-bottom:10px;"><label>Ngày nhận được mẫu bổ sung/CV không cung cấp được mẫu</label><input type="date" id="cm-sampleReplyDate" /></div>
@@ -394,7 +394,7 @@
         </div>
         <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px;">
           <button type="button" class="btn-light" onclick="closeCompleteModal()">Hủy</button>
-          <button type="submit" class="btn-dark">Lưu cập nhật</button>
+          <button type="submit" id="btn-save-complete" class="btn-dark">Lưu cập nhật</button>
         </div>
       </form>
     </div>
@@ -1131,7 +1131,7 @@
 
   <script>
   (function () {
-    const API_URL = 'https://script.google.com/macros/s/AKfycbydzIo4LAjXcI1yDrKLNnbUnoMqIaKna6NJPUCA1I-x7EbzAQ4rc82gnKXOOz8ZlbsK/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzUk1Ikqlr-1fwWOuJVDxqtE5NNBUfJJFL7hbVN5QZunX3ziNEatOjDfjrFKWtNJ-OO/exec';
     let authCreds = { username: '', pass: '' };
 
     window.setApiAuth = function (username, pass) {
@@ -1263,34 +1263,109 @@
       }
     };
 
+    let isSavingComplete = false;
+    function mergeServerCases(serverCases) {
+      if (!Array.isArray(serverCases)) return;
+      let pendingMap = {};
+      try {
+        pendingMap = JSON.parse(localStorage.getItem('kths_pending_updates_v1') || '{}') || {};
+      } catch { pendingMap = {}; }
+
+      cases = serverCases.map(sc => {
+        const p = pendingMap[sc.id];
+        if (!p) return sc;
+        const serverDone = String(sc.completed || '');
+        const pendingDone = String(p.completed || '');
+        // Nếu server chưa có cập nhật mới hơn (hoặc vẫn rỗng), giữ bản cập nhật của staff
+        if (!serverDone && pendingDone) {
+          return { ...sc, ...p };
+        }
+        if (p.updatedAt && (!sc.updatedAt || p.updatedAt >= sc.updatedAt)) {
+          return { ...sc, ...p };
+        }
+        return sc;
+      });
+      ensureStaffAccountsFromCases(cases);
+    }
+
+    function savePendingUpdate(id, patch) {
+      let pendingMap = {};
+      try { pendingMap = JSON.parse(localStorage.getItem('kths_pending_updates_v1') || '{}') || {}; } catch { pendingMap = {}; }
+      pendingMap[id] = { ...patch, updatedAt: Date.now() };
+      localStorage.setItem('kths_pending_updates_v1', JSON.stringify(pendingMap));
+    }
+
+    function clearPendingUpdate(id) {
+      let pendingMap = {};
+      try { pendingMap = JSON.parse(localStorage.getItem('kths_pending_updates_v1') || '{}') || {}; } catch { pendingMap = {}; }
+      delete pendingMap[id];
+      localStorage.setItem('kths_pending_updates_v1', JSON.stringify(pendingMap));
+    }
+
+    const origRefreshFromSheet = window.refreshFromSheet;
+    window.refreshFromSheet = async function refreshFromSheet() {
+      const data = await window.api('bootstrap');
+      if (data.user) currentUser = { ...data.user, pass: authCreds.pass };
+      if (Array.isArray(data.cases)) {
+        mergeServerCases(data.cases);
+      }
+      if (Array.isArray(data.milestones)) milestones = data.milestones;
+      if (Array.isArray(data.users) && data.users.length) users = data.users;
+      saveAll();
+      return data;
+    };
+
     window.submitComplete = async function submitComplete(e) {
       if (e && e.preventDefault) e.preventDefault();
+      if (isSavingComplete) return;
+      isSavingComplete = true;
+
+      const btn = document.getElementById('btn-save-complete');
+      const oldBtnText = btn ? btn.textContent : 'Lưu cập nhật';
+      if (btn) { btn.disabled = true; btn.textContent = 'Đang lưu...'; }
+
       const id = document.getElementById('cm-id').value;
       const c = cases.find(x => x.id === id);
-      if (!c) return;
-      c.sampleRequestDate = document.getElementById('cm-sampleRequestDate').value;
-      c.sampleReplyDate = document.getElementById('cm-sampleReplyDate').value;
-      c.completed = document.getElementById('cm-completed').value;
-      c.ok = Number(document.getElementById('cm-ok').value || 0);
-      c.notOk = Number(document.getElementById('cm-notOk').value || 0);
-      c.insufficient = Number(document.getElementById('cm-insufficient').value || 0);
+      if (!c) { isSavingComplete = false; if (btn) { btn.disabled = false; btn.textContent = oldBtnText; } return; }
+
+      const patch = {
+        id,
+        sampleRequestDate: document.getElementById('cm-sampleRequestDate').value,
+        sampleReplyDate: document.getElementById('cm-sampleReplyDate').value,
+        completed: document.getElementById('cm-completed').value,
+        ok: Number(document.getElementById('cm-ok').value || 0),
+        notOk: Number(document.getElementById('cm-notOk').value || 0),
+        insufficient: Number(document.getElementById('cm-insufficient').value || 0)
+      };
+
+      Object.assign(c, patch);
+      savePendingUpdate(id, patch);
       saveAll();
-      try {
-        await window.api('updateComplete', {
-          id,
-          completed: c.completed,
-          sampleRequestDate: c.sampleRequestDate,
-          sampleReplyDate: c.sampleReplyDate,
-          ok: c.ok,
-          notOk: c.notOk,
-          insufficient: c.insufficient
-        });
-        await window.refreshFromSheet();
-      } catch (err) {
-        console.warn('Sync complete:', err);
-      }
       closeCompleteModal();
       renderAll();
+
+      // Đồng bộ nền (không chặn UI)
+      (async () => {
+        try {
+          await window.api('updateComplete', patch);
+          clearPendingUpdate(id);
+          await window.refreshFromSheet();
+          renderAll();
+        } catch (err1) {
+          console.warn('updateComplete fallback to upsertCase:', err1);
+          try {
+            await window.api('upsertCase', { ...c, ...patch });
+            clearPendingUpdate(id);
+            await window.refreshFromSheet();
+            renderAll();
+          } catch (err2) {
+            console.warn('Sync complete failed (kept in pending queue):', err2);
+          }
+        } finally {
+          isSavingComplete = false;
+          if (btn) { btn.disabled = false; btn.textContent = oldBtnText; }
+        }
+      })();
     };
 
     window.syncUpsertCase = async function syncUpsertCase(caseObj) {
