@@ -983,5 +983,33 @@
       applyAuthUI();
     });
   </script>
+  <script>
+(function () {
+  const API_URL = 'https://script.google.com/macros/s/AKfycbwS48GUG3e2Y0TmvVNZ1ydQcQfF7vrAzWcCz9gMtastQdzEU3x5VEptQK2241U-qAc3/exec';
+  let authCreds = { username: '', pass: '' };
+
+  window.setApiAuth = function (username, pass) {
+    authCreds = { username: (username || '').trim().toLowerCase(), pass: pass || '' };
+  };
+
+  window.api = async function api(action, payload = {}) {
+    const safePayload = payload && typeof payload === 'object' ? payload : {};
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action,
+        username: authCreds.username,
+        pass: authCreds.pass,
+        payload: safePayload,
+        id: safePayload.id || ''
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || 'Lỗi kết nối máy chủ');
+    return data;
+  };
+})();
+</script>
 </body>
 </html>
