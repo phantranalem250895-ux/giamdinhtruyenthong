@@ -234,9 +234,9 @@
         <div class="card no-print">
           <h2>Thiết lập kỳ báo cáo &amp; cột mốc tiếp nối</h2>
           <div class="filters">
-            <div><label>Loại kỳ</label><select id="r-type" onchange="applyReportPeriodPreset()"><option value="month">Tháng</option><option value="week">Tuần</option><option value="year">Năm</option></select></div>
-            <div><label>Từ ngày</label><input type="date" id="r-from" value="2026-12-01" onchange="renderReport()" /></div>
-            <div><label>Đến ngày</label><input type="date" id="r-to" value="2026-12-31" onchange="renderReport()" /></div>
+            <div><label>Loại kỳ</label><select id="r-type" onchange="applyReportPeriodPreset()"><option value="year" selected>Năm</option><option value="month">Tháng</option><option value="week">Tuần</option></select></div>
+            <div><label>Từ ngày</label><input type="date" id="r-from" onchange="renderReport()" /></div>
+            <div><label>Đến ngày</label><input type="date" id="r-to" onchange="renderReport()" /></div>
             <div><label>Phân cấp ĐTV</label><select id="r-tier" onchange="renderReport()"><option value="">Tất cả phân cấp</option><option value="xaphuong">Cấp xã / phường</option><option value="phong">Phòng nghiệp vụ (PC...)</option><option value="khac">Tòa án / VKS / Quân đội / Khác</option></select></div>
             <div><label>Từ STT mốc</label><input type="number" id="r-from-stt" min="1" placeholder="Tự động" onchange="renderReport()" /></div>
             <div><label>Đến STT mốc</label><input type="number" id="r-to-stt" min="1" placeholder="Để trống = hết" onchange="renderReport()" /></div>
@@ -260,7 +260,7 @@
           <div class="report-header">
             <div class="report-brand">
               <img src="logo-kths.png" alt="Logo KTHS" onerror="this.style.display='none'">
-              <div class="report-brand-name">Phòng Kỹ thuật<br>hình sự</div>
+              <div class="report-brand-name">CÔNG AN TP ĐÀ NẴNG<br>PHÒNG KỸ THUẬT HÌNH SỰ</div>
             </div>
             <div class="report-title-box">
               <h1>Báo cáo kết quả giám định truyền thống</h1>
@@ -774,16 +774,21 @@
         const day = (now.getDay() + 6) % 7;
         from = new Date(now); from.setDate(now.getDate() - day);
         to = new Date(from); to.setDate(from.getDate() + 6);
-      } else if (type === 'year') {
-        from = new Date(now.getFullYear(), 0, 1);
-        to = new Date(now.getFullYear(), 11, 31);
-      } else {
+      } else if (type === 'month') {
         from = new Date(now.getFullYear(), now.getMonth(), 1);
         to = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+      } else {
+        from = new Date(now.getFullYear(), 0, 1);
+        to = new Date(now.getFullYear(), 11, 31);
       }
-      const iso = d => d.toISOString().slice(0, 10);
-      document.getElementById('r-from').value = iso(from);
-      document.getElementById('r-to').value = iso(to);
+      const toLocalIso = d => {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      };
+      document.getElementById('r-from').value = toLocalIso(from);
+      document.getElementById('r-to').value = toLocalIso(to);
       renderReport();
     }
     function saveMilestone() {
