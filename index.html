@@ -108,7 +108,8 @@
     .report-header{ display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:16px; border-bottom:3px solid #14532d; padding-bottom:12px; margin-bottom:16px; }
     .report-brand{ display:flex; align-items:center; gap:10px; text-align:left; }
     .report-brand img{ width:52px; height:52px; object-fit:contain; border-radius:50%; border:2px solid #eab308; background:#fff; padding:3px; }
-    .report-brand-name{ font-size:12.5px; font-weight:800; color:#14532d; line-height:1.25; text-transform:uppercase; white-space:nowrap; }
+    .report-brand-name{ font-size:12.5px; font-weight:800; color:#14532d; line-height:1.3; text-transform:uppercase; white-space:nowrap; text-align:center; }
+    .report-brand-name .brand-line-top{ display:inline-block; transform:translateX(2px); }
     .report-title-box{ text-align:center; }
     .report-title-box h1{ margin:0; font-size:19px; font-weight:800; color:#14532d; text-transform:uppercase; letter-spacing:.3px; }
     .report-period{ margin-top:4px; font-size:13.5px; font-weight:600; color:#334155; }
@@ -260,7 +261,7 @@
           <div class="report-header">
             <div class="report-brand">
               <img src="logo-kths.png" alt="Logo KTHS" onerror="this.style.display='none'">
-              <div class="report-brand-name">CÔNG AN TP ĐÀ NẴNG<br>PHÒNG KỸ THUẬT HÌNH SỰ</div>
+              <div class="report-brand-name"><span class="brand-line-top">CÔNG AN TP ĐÀ NẴNG</span><br>PHÒNG KỸ THUẬT HÌNH SỰ</div>
             </div>
             <div class="report-title-box">
               <h1>Báo cáo kết quả giám định truyền thống</h1>
@@ -1130,7 +1131,7 @@
 
   <script>
   (function () {
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwWFMPIdt_U2-uErYxH06dv0LOnP3arFr54WMywAjX4bbbAkaEwtCyxpr3rPlPgEH3Y/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzgpluyaS1DyYHH-HfFycsjhz6cUf-n_b-8UerEHPo8tN0Ex0FI6ZlLaJj2J_2bBIGQ/exec';
     let authCreds = { username: '', pass: '' };
 
     window.setApiAuth = function (username, pass) {
