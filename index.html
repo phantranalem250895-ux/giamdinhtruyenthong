@@ -925,10 +925,14 @@
       tbody.innerHTML = list || '<tr><td colspan="7">Chưa có dữ liệu.</td></tr>';
     }
     function renderUsers() {
-      document.getElementById('tbody-users').innerHTML = users.map((u, idx) =>
-        `<tr><td>${escHtml(u.username)}</td><td>${escHtml(u.name)}</td><td>${u.role === 'admin' ? 'Quản trị' : 'Cán bộ'}</td><td>${escHtml(u.pass)}</td>
-         <td><button type="button" class="danger" onclick="deleteUser(${idx})">Xóa</button></td></tr>`
-      ).join('');
+      document.getElementById('tbody-users').innerHTML = users.map((u, idx) => {
+        const isAdminAccount = String(u.username || '').trim().toLowerCase() === 'admin';
+        const actionHtml = isAdminAccount
+          ? '<span class="muted">Mặc định</span>'
+          : `<button type="button" class="danger" onclick="deleteUser(${idx})">Xóa</button>`;
+        return `<tr><td>${escHtml(u.username)}</td><td>${escHtml(u.name)}</td><td>${u.role === 'admin' ? 'Quản trị' : 'Cán bộ'}</td><td>${escHtml(u.pass)}</td>
+         <td>${actionHtml}</td></tr>`;
+      }).join('');
     }
     function previewAccount() {
       const name = (document.getElementById('u-name')?.value || '').trim();
@@ -953,7 +957,11 @@
       alert('Đã lưu tài khoản!');
     }
     function deleteUser(idx) {
-      if (users[idx]?.username === 'admin') return alert('Không thể xóa tài khoản admin mặc định.');
+      const target = users[idx];
+      if (!target) return;
+      if (String(target.username || '').trim().toLowerCase() === 'admin') {
+        return alert('Không thể xóa tài khoản admin mặc định.');
+      }
       if (!confirm('Xóa tài khoản này?')) return;
       users.splice(idx, 1);
       saveAll();
