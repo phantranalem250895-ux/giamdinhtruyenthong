@@ -372,7 +372,7 @@
           <div><label>Không đủ cơ sở</label><input type="number" id="c-insufficient" min="0" value="0" /></div>
         </div>
         <div style="margin-top:10px;"><label>Nội dung vụ việc</label><textarea id="c-content" required></textarea></div>
-        <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn-light" onclick="closeModal()">Hủy</button><button type="submit" class="btn-dark">Lưu vụ việc</button></div>
+        <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn-light" onclick="closeModal()">Hủy</button><button type="submit" id="btn-save-case" class="btn-dark">Lưu vụ việc</button></div>
       </form>
     </div>
   </div>
@@ -656,11 +656,11 @@
       }
       const tbody = document.getElementById('tbody-cases');
       if (!list.length) { tbody.innerHTML = '<tr><td colspan="25">Không có vụ việc nào phù hợp.</td></tr>'; return; }
-      tbody.innerHTML = list.map(c => {
+      tbody.innerHTML = list.map((c, idx) => {
         const al = calcAlert(c);
         const bc = al === 'Hoàn thành' ? 'b-ok' : al === 'Cảnh báo' ? 'b-warn' : 'b-todo';
         return `<tr>
-          <td>${c.stt}</td><td>${escHtml(c.field)}</td><td>${escHtml(c.subtype||'')}</td><td>${escHtml(c.cqtc)}</td><td>${escHtml(c.tier)}</td>
+          <td>${idx + 1}</td><td>${escHtml(c.field)}</td><td>${escHtml(c.subtype||'')}</td><td>${escHtml(c.cqtc)}</td><td>${escHtml(c.tier)}</td>
           <td>${calcReqTotal(c)}</td><td>${escHtml(c.caseNo)}</td><td>${escHtml(c.content)}</td>
           <td>${escHtml(c.gdv1||'')}</td><td>${escHtml(c.gdv2||'')}</td><td>${escHtml(c.gdv3||'')}</td>
           <td>${escHtml(c.tl1||'')}</td><td>${escHtml(c.tl2||'')}</td><td>${escHtml(c.tl3||'')}</td>
@@ -892,8 +892,19 @@
       document.getElementById('modal').classList.add('open');
     }
     function closeModal() { document.getElementById('modal').classList.remove('open'); }
+    let isSavingCase = false;
     async function submitCase(e) {
       e.preventDefault();
+      if (isSavingCase) return;
+      isSavingCase = true;
+      const btn = document.getElementById('btn-save-case');
+      const oldBtnText = btn ? btn.textContent : 'Lưu vụ việc';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Đang lưu...';
+        btn.style.opacity = '0.65';
+        btn.style.cursor = 'not-allowed';
+      }
       const id = document.getElementById('c-id').value || ('c' + Date.now());
       const obj = {
         id,
@@ -924,18 +935,30 @@
       if (idx >= 0) cases[idx] = obj; else cases.push(obj);
       const createdAccs = ensureStaffAccountsFromCases([obj]);
       saveAll();
-      if (window.syncUpsertCase) {
-        try { await window.syncUpsertCase(obj); } catch (err) { console.warn('Sync case:', err); }
-      }
-      if (createdAccs.length && window.syncSaveUser) {
-        for (const acc of createdAccs) {
-          try { await window.syncSaveUser(acc); } catch (err) { console.warn('Sync acc:', err); }
-        }
-      }
       closeModal();
       renderAll();
-      if (createdAccs.length) {
-        alert('Đã tự cấp tài khoản cán bộ (MK 123456):\n' + createdAccs.map(a => `${a.name} -> ${a.username}`).join('\n'));
+      try {
+        if (window.syncUpsertCase) {
+          await window.syncUpsertCase(obj);
+        }
+        if (createdAccs.length && window.syncSaveUser) {
+          for (const acc of createdAccs) {
+            try { await window.syncSaveUser(acc); } catch (err) { console.warn('Sync acc:', err); }
+          }
+        }
+        if (createdAccs.length) {
+          alert('Đã tự cấp tài khoản cán bộ (MK 123456):\n' + createdAccs.map(a => `${a.name} -> ${a.username}`).join('\n'));
+        }
+      } catch (err) {
+        console.warn('Sync case:', err);
+      } finally {
+        isSavingCase = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = oldBtnText;
+          btn.style.opacity = '';
+          btn.style.cursor = '';
+        }
       }
     }
     async function deleteCase(id) {
@@ -1102,7 +1125,7 @@
 
   <script>
   (function () {
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxHfjgbxvGsh_YrWDOuF2uKzrRbxJYgAc0i3w9kGLewJySHLaA2f59tDj_ecWYY31gU/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxhwgcJdInGRtRj9o5Qx8SN4AF5UsQgfhx-XaYaJ3JeI3EP4xBurTUOo9_eCHIAv0Q9/exec';
     let authCreds = { username: '', pass: '' };
 
     window.setApiAuth = function (username, pass) {
