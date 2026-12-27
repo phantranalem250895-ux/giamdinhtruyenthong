@@ -293,7 +293,7 @@
             </table>
           </div>
 
-          <div class="report-section-title">Bảng tổng hợp theo từng lĩnh vực</div>
+          <div class="report-section-title">Phần IV. Bảng tổng hợp theo lĩnh vực</div>
           <div class="table-wrap" style="max-height:none;">
             <table class="report-table">
               <thead><tr><th>Lĩnh vực</th><th>Số vụ tiếp nhận</th><th>Số vụ hoàn thành</th><th>Số vụ đang GĐ</th><th>Tổng YC hoàn thành</th><th>KĐ đúng</th><th>KĐ không đúng</th><th>Không đủ CS</th></tr></thead>
@@ -301,7 +301,7 @@
             </table>
           </div>
 
-          <div class="report-section-title">Phần IV. Bảng tổng hợp phân cấp theo 3 nhóm điều tra viên</div>
+          <div class="report-section-title">Phần V. Bảng tổng hợp phân nhóm theo điều tra viên</div>
           <div class="report-group-summary">
             <table class="report-table">
               <thead><tr><th>Nhóm điều tra viên</th><th>Tiếp nhận</th><th>Hoàn thành</th><th>Đang giám định</th><th>Tổng YC hoàn thành</th><th>KĐ đúng</th><th>KĐ không đúng</th><th>Không đủ CS</th></tr></thead>
@@ -1085,14 +1085,14 @@
 
         const { fieldRows, tierRows } = buildSummaryBlocks(receivedList, completedList, pendingList);
         const tf = sumSummaryRows(fieldRows);
-        lines.push(csvRow(['BẢNG TỔNG HỢP THEO TỪNG LĨNH VỰC']));
+        lines.push(csvRow(['PHẦN IV. BẢNG TỔNG HỢP THEO LĨNH VỰC']));
         lines.push(csvRow(['Lĩnh vực', 'Số vụ tiếp nhận', 'Số vụ hoàn thành', 'Số vụ đang giám định', 'Tổng YC hoàn thành', 'Khẳng định đúng', 'Khẳng định không đúng', 'Không đủ cơ sở']));
         fieldRows.forEach(r => lines.push(csvRow([r.label, r.received, r.completed, r.pending, r.reqDone, r.ok, r.nok, r.ins])));
         lines.push(csvRow(['TỔNG CỘNG', tf.received, tf.completed, tf.pending, tf.reqDone, tf.ok, tf.nok, tf.ins]));
         lines.push('');
 
         const tt = sumSummaryRows(tierRows);
-        lines.push(csvRow(['PHẦN IV. BẢNG TỔNG HỢP PHÂN CẤP THEO 3 NHÓM ĐIỀU TRA VIÊN']));
+        lines.push(csvRow(['PHẦN V. BẢNG TỔNG HỢP PHÂN NHÓM THEO ĐIỀU TRA VIÊN']));
         lines.push(csvRow(['Nhóm điều tra viên', 'Tiếp nhận', 'Hoàn thành', 'Đang giám định', 'Tổng YC hoàn thành', 'Khẳng định đúng', 'Khẳng định không đúng', 'Không đủ cơ sở']));
         tierRows.forEach(r => lines.push(csvRow([r.label, r.received, r.completed, r.pending, r.reqDone, r.ok, r.nok, r.ins])));
         lines.push(csvRow(['TỔNG CỘNG', tt.received, tt.completed, tt.pending, tt.reqDone, tt.ok, tt.nok, tt.ins]));
