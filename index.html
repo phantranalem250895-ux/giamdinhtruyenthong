@@ -327,7 +327,7 @@
           <div class="card">
             <h2>Thêm / cập nhật tài khoản cán bộ</h2>
             <form onsubmit="saveUser(event)" class="form-grid" style="grid-template-columns:1fr;">
-              <div><label>Họ và tên đầy đủ</label><input id="u-name" required /></div>
+              <div><label>Họ và tên đầy đủ</label><input id="u-name" required oninput="previewAccount()" /></div>
               <div><label>Tên đăng nhập</label><input id="u-username" required /></div>
               <div><label>Mật khẩu</label><input id="u-pass" required value="123456" /></div>
               <div><label>Vai trò</label><select id="u-role"><option value="staff">Cán bộ</option><option value="admin">Quản trị</option></select></div>
@@ -404,9 +404,17 @@
     const LS_USERS = 'kths_users_v1';
     const LS_MILESTONES = 'kths_milestones_v1';
     const FIELDS_ORDER = ['Tài liệu', 'Đường vân', 'Số khung số máy', 'Hóa học', 'Sinh học', 'Khác'];
+    const FIELD_CODES = {
+      'Tài liệu': 'TL',
+      'Đường vân': 'ĐV',
+      'Số khung số máy': 'SKSM',
+      'Hóa học': 'HH',
+      'Sinh học': 'SH',
+      'Khác': 'K'
+    };
     const DEFAULT_USERS = [
       { username: 'admin', name: 'Quản trị hệ thống', pass: '123456', role: 'admin' },
-      { username: 'lem.pc09', name: 'Phan Tran A Lem', pass: '123456', role: 'staff' }
+      { username: 'lempta.pc09', name: 'Phan Trần A Lem', pass: '123456', role: 'staff' }
     ];
     const SAMPLE_CASES = [
       { id: 'c1', stt: 1, field: 'Tài liệu', subtype: 'Chữ ký', cqtc: 'CQCSĐT Công an xã Hòa Vang, QĐTC số 01/QĐ, 02/12/2026', tier: 'Công an xã Hòa Vang', reqCount: 2, caseNo: 'TL-01/2026', content: 'Giám định chữ ký trên giấy vay tiền', gdv1: 'Phan Tran A Lem', gdv2: '', gdv3: '', tl1: '', tl2: '', tl3: '', received: '2026-12-02', deadline: '2026-12-15', sampleRequestDate: '', sampleReplyDate: '', completed: '2026-12-10', ok: 2, notOk: 0, insufficient: 0 },
@@ -448,6 +456,49 @@
 
     function escHtml(s) {
       return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function stripDiacritics(s) {
+      return String(s || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D');
+    }
+    function normalizePersonName(name) {
+      return stripDiacritics(name)
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+    function buildPC09Username(fullName, existingUsers) {
+      const parts = normalizePersonName(fullName).split(' ').filter(Boolean);
+      if (!parts.length) return '';
+      const given = parts[parts.length - 1];
+      const initials = parts.slice(0, -1).map(p => p[0]).join('');
+      const base = `${given}${initials}.pc09`;
+      const taken = new Set((existingUsers || []).map(u => String(u.username || '').trim().toLowerCase()));
+      if (!taken.has(base)) return base;
+      let i = 1;
+      while (taken.has(`${base}.${i}`)) i++;
+      return `${base}.${i}`;
+    }
+    function ensureStaffAccountsFromCases(caseList) {
+      let added = [];
+      (caseList || []).forEach(c => {
+        [c.gdv1, c.gdv2, c.gdv3, c.tl1, c.tl2, c.tl3].forEach(rawName => {
+          const name = String(rawName || '').trim();
+          const norm = normalizePersonName(name);
+          if (!norm) return;
+          if (users.some(u => normalizePersonName(u.name) === norm)) return;
+          const username = buildPC09Username(name, users);
+          if (!username) return;
+          const acc = { username, name, pass: '123456', role: 'staff' };
+          users.push(acc);
+          added.push(acc);
+        });
+      });
+      return added;
     }
     function parseDate(s) {
       if (!s) return null;
@@ -750,7 +801,15 @@
          <td><button type="button" class="danger" onclick="deleteUser(${idx})">Xóa</button></td></tr>`
       ).join('');
     }
-    function saveUser(e) {
+    function previewAccount() {
+      const name = (document.getElementById('u-name')?.value || '').trim();
+      const uEl = document.getElementById('u-username');
+      if (!name || !uEl) return;
+      if (!uEl.dataset.manual || !uEl.value.trim()) {
+        uEl.value = buildPC09Username(name, users);
+      }
+    }
+    async function saveUser(e) {
       e.preventDefault();
       const username = document.getElementById('u-username').value.trim();
       const name = document.getElementById('u-name').value.trim();
@@ -760,6 +819,7 @@
       if (idx >= 0) users[idx] = { username, name, pass, role };
       else users.push({ username, name, pass, role });
       saveAll();
+      if (window.syncSaveUser) { try { await window.syncSaveUser({ username, name, pass, role }); } catch (err) { console.warn('Sync user:', err); } }
       renderUsers();
       alert('Đã lưu tài khoản!');
     }
@@ -774,9 +834,12 @@
     function autoFillCaseNo() {
       const id = document.getElementById('c-id').value;
       if (id) return;
-      const stt = document.getElementById('c-stt').value || (cases.length + 1);
+      const field = document.getElementById('c-field').value || 'Khác';
+      const code = FIELD_CODES[field] || 'K';
+      const sttNum = Math.max(1, Number(document.getElementById('c-stt').value || (cases.length + 1)));
+      const sttPad = String(sttNum).padStart(2, '0');
       const yr = (document.getElementById('c-received').value || new Date().toISOString().slice(0,10)).slice(0,4);
-      document.getElementById('c-caseNo').value = `GĐ-${stt}/${yr}`;
+      document.getElementById('c-caseNo').value = `${sttPad}/${code}/${yr}`;
     }
     function openForm(id) {
       const c = id ? cases.find(x => x.id === id) : null;
@@ -797,7 +860,7 @@
       document.getElementById('modal').classList.add('open');
     }
     function closeModal() { document.getElementById('modal').classList.remove('open'); }
-    function submitCase(e) {
+    async function submitCase(e) {
       e.preventDefault();
       const id = document.getElementById('c-id').value || ('c' + Date.now());
       const obj = {
@@ -827,9 +890,21 @@
       };
       const idx = cases.findIndex(x => x.id === id);
       if (idx >= 0) cases[idx] = obj; else cases.push(obj);
+      const createdAccs = ensureStaffAccountsFromCases([obj]);
       saveAll();
+      if (window.syncUpsertCase) {
+        try { await window.syncUpsertCase(obj); } catch (err) { console.warn('Sync case:', err); }
+      }
+      if (createdAccs.length && window.syncSaveUser) {
+        for (const acc of createdAccs) {
+          try { await window.syncSaveUser(acc); } catch (err) { console.warn('Sync acc:', err); }
+        }
+      }
       closeModal();
       renderAll();
+      if (createdAccs.length) {
+        alert('Đã tự cấp tài khoản cán bộ (MK 123456):\n' + createdAccs.map(a => `${a.name} -> ${a.username}`).join('\n'));
+      }
     }
     function deleteCase(id) {
       if (!confirm('Bạn chắc chắn muốn xóa vụ việc này?')) return;
@@ -983,33 +1058,140 @@
       applyAuthUI();
     });
   </script>
+
   <script>
-(function () {
-  const API_URL = 'https://script.google.com/macros/s/AKfycbwS48GUG3e2Y0TmvVNZ1ydQcQfF7vrAzWcCz9gMtastQdzEU3x5VEptQK2241U-qAc3/exec';
-  let authCreds = { username: '', pass: '' };
+  (function () {
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzgpluyaS1DyYHH-HfFycsjhz6cUf-n_b-8UerEHPo8tN0Ex0FI6ZlLaJj2J_2bBIGQ/exec';
+    let authCreds = { username: '', pass: '' };
 
-  window.setApiAuth = function (username, pass) {
-    authCreds = { username: (username || '').trim().toLowerCase(), pass: pass || '' };
-  };
+    window.setApiAuth = function (username, pass) {
+      authCreds = { username: String(username || '').trim().toLowerCase(), pass: String(pass || '').trim() };
+    };
 
-  window.api = async function api(action, payload = {}) {
-    const safePayload = payload && typeof payload === 'object' ? payload : {};
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({
-        action,
-        username: authCreds.username,
-        pass: authCreds.pass,
-        payload: safePayload,
-        id: safePayload.id || ''
-      })
-    });
-    const data = await res.json();
-    if (!res.ok || !data.ok) throw new Error(data.error || 'Lỗi kết nối máy chủ');
-    return data;
-  };
-})();
-</script>
+    window.api = async function api(action, payload = {}) {
+      const safePayload = payload && typeof payload === 'object' ? payload : {};
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action,
+          username: authCreds.username,
+          pass: authCreds.pass,
+          payload: safePayload,
+          id: safePayload.id || ''
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || 'Lỗi kết nối máy chủ');
+      return data;
+    };
+
+    window.refreshFromSheet = async function refreshFromSheet() {
+      const data = await window.api('bootstrap');
+      if (data.user) currentUser = { ...data.user, pass: authCreds.pass };
+      if (Array.isArray(data.cases)) {
+        cases = data.cases;
+        ensureStaffAccountsFromCases(cases);
+      }
+      if (Array.isArray(data.milestones)) milestones = data.milestones;
+      if (Array.isArray(data.users) && data.users.length) users = data.users;
+      saveAll();
+      return data;
+    };
+
+    window.handleLogin = async function handleLogin(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const un = (document.getElementById('l-user').value || '').trim().toLowerCase();
+      const pw = (document.getElementById('l-pass').value || '').trim();
+
+      // 1. Xác thực trực tiếp trên Google Sheets (để thiết bị mới đăng nhập thẳng staff)
+      if (API_URL && !API_URL.includes('YOUR_')) {
+        try {
+          const res = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'login', username: un, pass: pw })
+          });
+          const data = await res.json();
+          if (data && data.ok && data.user) {
+            currentUser = { ...data.user, pass: pw };
+            window.setApiAuth(currentUser.username, pw);
+            showLoginError('');
+            document.getElementById('l-pass').value = '';
+            applyAuthUI();
+            try { await window.refreshFromSheet(); } catch (err) { console.warn('Bootstrap:', err); }
+            renderAll();
+            return;
+          }
+          if (data && data.ok === false && data.error) {
+            showLoginError(data.error);
+            return;
+          }
+        } catch (err) {
+          console.warn('Login API fallback:', err);
+        }
+      }
+
+      // 2. Dự phòng offline
+      loadUsers();
+      let found = users.find(u => String(u.username || '').trim().toLowerCase() === un && String(u.pass || '').trim() === pw);
+      if (!found && un === 'admin' && pw === '123456') {
+        found = { username: 'admin', name: 'Quản trị hệ thống', pass: '123456', role: 'admin' };
+      }
+      if (!found) {
+        showLoginError('Sai tên đăng nhập hoặc mật khẩu.');
+        return;
+      }
+      currentUser = found;
+      window.setApiAuth(found.username, found.pass || '');
+      showLoginError('');
+      document.getElementById('l-pass').value = '';
+      applyAuthUI();
+      renderAll();
+    };
+
+    window.submitComplete = async function submitComplete(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const id = document.getElementById('cm-id').value;
+      const c = cases.find(x => x.id === id);
+      if (!c) return;
+      c.sampleRequestDate = document.getElementById('cm-sampleRequestDate').value;
+      c.sampleReplyDate = document.getElementById('cm-sampleReplyDate').value;
+      c.completed = document.getElementById('cm-completed').value;
+      c.ok = Number(document.getElementById('cm-ok').value || 0);
+      c.notOk = Number(document.getElementById('cm-notOk').value || 0);
+      c.insufficient = Number(document.getElementById('cm-insufficient').value || 0);
+      saveAll();
+      try {
+        await window.api('updateComplete', {
+          id,
+          completed: c.completed,
+          sampleRequestDate: c.sampleRequestDate,
+          sampleReplyDate: c.sampleReplyDate,
+          ok: c.ok,
+          notOk: c.notOk,
+          insufficient: c.insufficient
+        });
+        await window.refreshFromSheet();
+      } catch (err) {
+        console.warn('Sync complete:', err);
+      }
+      closeCompleteModal();
+      renderAll();
+    };
+
+    window.syncUpsertCase = async function syncUpsertCase(caseObj) {
+      await window.api('upsertCase', caseObj);
+      await window.refreshFromSheet();
+      renderAll();
+    };
+    window.syncSaveUser = async function syncSaveUser(userObj) {
+      await window.api('saveUser', userObj);
+      await window.refreshFromSheet();
+      renderUsers();
+    };
+  })();
+  </script>
+
 </body>
 </html>
