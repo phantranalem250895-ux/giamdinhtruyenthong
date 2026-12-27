@@ -857,10 +857,24 @@
       const maxStt = cases.reduce((m, c) => Math.max(m, Number(c.stt || 0)), 0);
       return Math.max(maxStt + 1, cases.length + 1);
     }
-    function getNextSttForField(field) {
-      const sameField = cases.filter(c => c.field === field);
-      const maxFieldStt = sameField.reduce((m, c) => Math.max(m, Number(c.stt || 0)), 0);
-      return maxFieldStt + 1;
+    function getNextSeqForFieldYear(field, year) {
+      const code = FIELD_CODES[field] || 'K';
+      const re = new RegExp(`^(\d+)\/${code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\/${year}$`, 'i');
+      let maxSeq = 0;
+      cases.forEach(c => {
+        if (c.field !== field) return;
+        const m = String(c.caseNo || '').trim().match(re);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (!isNaN(n) && n > maxSeq) maxSeq = n;
+        }
+      });
+      if (maxSeq === 0) {
+        // Dự phòng nếu chưa có số vụ đúng chuẩn: đếm số vụ cùng lĩnh vực trong năm
+        const yrCount = cases.filter(c => c.field === field && String(c.received || '').startsWith(String(year))).length;
+        maxSeq = yrCount;
+      }
+      return maxSeq + 1;
     }
     function autoFillCaseNo() {
       const id = document.getElementById('c-id').value;
@@ -872,9 +886,9 @@
       if (!sttEl.dataset.manual || !Number(sttEl.value)) {
         sttEl.value = globalNext;
       }
-      const fieldSeq = getNextSttForField(field);
-      const sttPad = String(Math.max(1, Number(fieldSeq))).padStart(2, '0');
       const yr = (document.getElementById('c-received').value || new Date().toISOString().slice(0,10)).slice(0,4);
+      const fieldSeq = getNextSeqForFieldYear(field, yr);
+      const sttPad = String(Math.max(1, Number(fieldSeq))).padStart(2, '0');
       document.getElementById('c-caseNo').value = `${sttPad}/${code}/${yr}`;
     }
     function openForm(id) {
@@ -1131,7 +1145,7 @@
 
   <script>
   (function () {
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzUk1Ikqlr-1fwWOuJVDxqtE5NNBUfJJFL7hbVN5QZunX3ziNEatOjDfjrFKWtNJ-OO/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxA9-gHXkP49EW0K6qif6VzZ2LO-hQhN6gzE1HYR86yCWefNgIs0pJiZYxyiDS2bKda/exec';
     let authCreds = { username: '', pass: '' };
 
     window.setApiAuth = function (username, pass) {
