@@ -1125,7 +1125,7 @@
 
   <script>
   (function () {
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxhwgcJdInGRtRj9o5Qx8SN4AF5UsQgfhx-XaYaJ3JeI3EP4xBurTUOo9_eCHIAv0Q9/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwWFMPIdt_U2-uErYxH06dv0LOnP3arFr54WMywAjX4bbbAkaEwtCyxpr3rPlPgEH3Y/exec';
     let authCreds = { username: '', pass: '' };
 
     window.setApiAuth = function (username, pass) {
@@ -1163,55 +1163,98 @@
       return data;
     };
 
+    let isLoggingIn = false;
+    function fetchWithTimeout(url, options, timeoutMs = 4500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      return fetch(url, { ...options, signal: controller.signal })
+        .finally(() => clearTimeout(timer));
+    }
+
     window.handleLogin = async function handleLogin(e) {
       if (e && e.preventDefault) e.preventDefault();
+      if (isLoggingIn) return;
+      isLoggingIn = true;
+
+      const btn = document.getElementById('btn-login');
+      const oldBtnHtml = btn ? btn.innerHTML : 'ĐĂNG NHẬP HỆ THỐNG';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>⏳</span><span>ĐANG ĐĂNG NHẬP...</span>';
+      }
+
       const un = (document.getElementById('l-user').value || '').trim().toLowerCase();
       const pw = (document.getElementById('l-pass').value || '').trim();
 
-      // 1. Xác thực trực tiếp trên Google Sheets (để thiết bị mới đăng nhập thẳng staff)
-      if (API_URL && !API_URL.includes('YOUR_')) {
-        try {
-          const res = await fetch(API_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'login', username: un, pass: pw })
-          });
-          const data = await res.json();
-          if (data && data.ok && data.user) {
-            currentUser = { ...data.user, pass: pw };
-            window.setApiAuth(currentUser.username, pw);
-            showLoginError('');
-            document.getElementById('l-pass').value = '';
-            applyAuthUI();
-            try { await window.refreshFromSheet(); } catch (err) { console.warn('Bootstrap:', err); }
-            renderAll();
-            return;
+      const finishUI = (userObj, triggerBgSync) => {
+        currentUser = userObj;
+        window.setApiAuth(userObj.username, pw);
+        showLoginError('');
+        document.getElementById('l-pass').value = '';
+        applyAuthUI();
+        renderAll();
+        if (triggerBgSync && API_URL && !API_URL.includes('YOUR_')) {
+          window.refreshFromSheet()
+            .then(() => { renderAll(); })
+            .catch(err => console.warn('Background sync:', err));
+        }
+      };
+
+      try {
+        // 1. Kiểm tra cache/offline trước để vào trang ngay nếu đã có tài khoản trên máy
+        loadUsers();
+        const cached = users.find(u => String(u.username || '').trim().toLowerCase() === un && String(u.pass || '').trim() === pw);
+        const hasCachedCases = (() => {
+          try {
+            const raw = localStorage.getItem(LS_CASES);
+            return raw && JSON.parse(raw).length > 0;
+          } catch { return false; }
+        })();
+
+        if (cached && hasCachedCases) {
+          finishUI(cached, true);
+          return;
+        }
+
+        // 2. Thiết bị mới / chưa có cache: gọi API có giới hạn thời gian (4.5s) để không treo lâu
+        if (API_URL && !API_URL.includes('YOUR_')) {
+          try {
+            const res = await fetchWithTimeout(API_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'login', username: un, pass: pw })
+            }, 4500);
+            const data = await res.json();
+            if (data && data.ok && data.user) {
+              finishUI({ ...data.user, pass: pw }, true);
+              return;
+            }
+            if (data && data.ok === false && data.error) {
+              showLoginError(data.error);
+              return;
+            }
+          } catch (err) {
+            console.warn('Login API timeout/fallback:', err);
           }
-          if (data && data.ok === false && data.error) {
-            showLoginError(data.error);
-            return;
-          }
-        } catch (err) {
-          console.warn('Login API fallback:', err);
+        }
+
+        // 3. Dự phòng offline (kể cả khi cached chưa có cases)
+        let found = cached;
+        if (!found && un === 'admin' && pw === '123456') {
+          found = { username: 'admin', name: 'Quản trị hệ thống', pass: '123456', role: 'admin' };
+        }
+        if (!found) {
+          showLoginError('Máy chủ phản hồi chậm hoặc sai tên đăng nhập/mật khẩu.');
+          return;
+        }
+        finishUI(found, true);
+      } finally {
+        isLoggingIn = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = oldBtnHtml;
         }
       }
-
-      // 2. Dự phòng offline
-      loadUsers();
-      let found = users.find(u => String(u.username || '').trim().toLowerCase() === un && String(u.pass || '').trim() === pw);
-      if (!found && un === 'admin' && pw === '123456') {
-        found = { username: 'admin', name: 'Quản trị hệ thống', pass: '123456', role: 'admin' };
-      }
-      if (!found) {
-        showLoginError('Sai tên đăng nhập hoặc mật khẩu.');
-        return;
-      }
-      currentUser = found;
-      window.setApiAuth(found.username, found.pass || '');
-      showLoginError('');
-      document.getElementById('l-pass').value = '';
-      applyAuthUI();
-      renderAll();
     };
 
     window.submitComplete = async function submitComplete(e) {
