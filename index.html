@@ -911,7 +911,11 @@
 
     function renderStaff() {
       const tbody = document.getElementById('tbody-staff');
-      const list = users.map(u => {
+      const staffUsers = users.filter(u =>
+        String(u.username || '').trim().toLowerCase() !== 'admin' &&
+        u.role !== 'admin'
+      );
+      const list = staffUsers.map(u => {
         const n = (u.name || '').trim().toLowerCase();
         const mine = cases.filter(c => [c.gdv1,c.gdv2,c.gdv3,c.tl1,c.tl2,c.tl3].some(v => String(v||'').trim().toLowerCase() === n));
         const lead = mine.filter(c => String(c.gdv1||'').trim().toLowerCase() === n).length;
