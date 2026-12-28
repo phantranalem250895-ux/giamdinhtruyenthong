@@ -98,7 +98,7 @@
     #app table{ width:100% !important; border-collapse:collapse !important; }
     #app thead th, #app th{ background:linear-gradient(180deg,#156038 0%,#0f4629 100%) !important; color:#fef08a !important; text-align:center !important; vertical-align:middle !important; font-weight:700 !important; padding:10px 10px !important; border-color:#2b7a50 !important; white-space:nowrap !important; line-height:1.25 !important; }
     #app thead th:nth-child(18), #app th.col-mau-bo-sung{ min-width:255px !important; width:255px !important; line-height:1.3 !important; }
-    #app tbody td, #app td{ text-align:center !important; vertical-align:middle !important; padding:9px 8px !important; color:#0f172a !important; }
+    #app tbody td, #app td{ text-align:center !important; vertical-align:middle !important; padding:9px 8px !important; color:#0f172a !important; line-height:1.25 !important; }
     #app tbody tr:nth-child(even){ background:#f0fdf4 !important; }
     #app tbody tr:hover{ background:#fef9c3 !important; }
     #app tbody td:first-child, #app thead th:first-child{ font-weight:700 !important; color:#14532d !important; }
@@ -306,7 +306,7 @@
           <h2>Bộ lọc &amp; tìm kiếm</h2>
           <div class="filters">
             <div><label>Từ khóa</label><input id="f-keyword" oninput="renderAll()" /></div>
-            <div><label>Lĩnh vực</label><select id="f-field" onchange="renderAll()"><option value="">Tất cả</option><option>Tài liệu</option><option>Đường vân</option><option>Số khung số máy</option><option>Khác</option></select></div>
+            <div><label>Lĩnh vực</label><select id="f-field" onchange="renderAll()"><option value="">Tất cả</option><option>Tài liệu</option><option>Đường vân</option><option>Số khung số máy</option><option>Tài liệu (NTT)</option><option>Đường vân (NTT)</option><option>Khác</option></select></div>
             <div><label>Phân cấp ĐTV thụ lý</label><select id="f-tier" onchange="renderAll()"><option value="">Tất cả phân cấp</option><option value="xaphuong">Cấp xã / phường</option><option value="phong">Phòng nghiệp vụ (PC...)</option><option value="khac">Tòa án / VKS / Quân đội / Khác</option></select></div>
             <div><label>Mức độ cảnh báo (≤ 5 ngày)</label><select id="f-alert" onchange="renderAll()"><option value="">Tất cả</option><option value="Hoàn thành">Hoàn thành</option><option value="Cảnh báo">Cảnh báo</option><option value="Chưa hoàn thành">Chưa hoàn thành</option></select></div>
             <div class="admin-only"><label>Cán bộ tham gia</label><select id="f-staff" onchange="renderAll()"><option value="">Tất cả cán bộ</option></select></div>
@@ -454,7 +454,7 @@
         <input type="hidden" id="c-id" />
         <div class="form-grid">
           <div><label>STT</label><input type="number" id="c-stt" min="1" required oninput="this.dataset.manual='1'; autoFillCaseNo();" /></div>
-          <div><label>Lĩnh vực</label><select id="c-field" onchange="autoFillCaseNo()"><option>Tài liệu</option><option>Đường vân</option><option>Số khung số máy</option><option>Khác</option></select></div>
+          <div><label>Lĩnh vực</label><select id="c-field" onchange="autoFillCaseNo()"><option>Tài liệu</option><option>Đường vân</option><option>Số khung số máy</option><option>Tài liệu (NTT)</option><option>Đường vân (NTT)</option><option>Khác</option></select></div>
           <div><label>Loại hình</label><input id="c-subtype" placeholder="VD: Chữ ký, chữ viết, hình dấu..." /></div>
           <div><label>CQTC, số QĐTC, ngày</label><input id="c-cqtc" required /></div>
           <div><label>Cấp Điều tra viên thụ lý</label><input id="c-tier" required placeholder="VD: Công an xã..., Phòng PC01..." /></div>
@@ -507,11 +507,13 @@
     const LS_CASES = 'kths_cases_v1';
     const LS_USERS = 'kths_users_v1';
     const LS_MILESTONES = 'kths_milestones_v1';
-    const FIELDS_ORDER = ['Tài liệu', 'Đường vân', 'Số khung số máy', 'Khác'];
+    const FIELDS_ORDER = ['Tài liệu', 'Đường vân', 'Số khung số máy', 'Tài liệu (NTT)', 'Đường vân (NTT)', 'Khác'];
     const FIELD_CODES = {
       'Tài liệu': 'TL',
       'Đường vân': 'ĐV',
       'Số khung số máy': 'SKSM',
+      'Tài liệu (NTT)': 'TL',
+      'Đường vân (NTT)': 'ĐV',
       'Khác': 'K'
     };
     const DEFAULT_USERS = [
@@ -601,6 +603,17 @@
         });
       });
       return added;
+    }
+    function isNTTField(field) {
+      return String(field || '').includes('(NTT)');
+    }
+    function formatFieldHtml(field) {
+      const f = String(field || '');
+      if (f === 'Tài liệu (NTT)') return 'Tài liệu<br>(NTT)';
+      if (f === 'Đường vân (NTT)') return 'Đường vân<br>(NTT)';
+      const m = f.match(/^(.+?)\s*\(NTT\)$/i);
+      if (m) return `${escHtml(m[1].trim())}<br>(NTT)`;
+      return escHtml(f);
     }
     function parseDate(s) {
       if (!s) return null;
@@ -764,7 +777,7 @@
         const al = calcAlert(c);
         const bc = al === 'Hoàn thành' ? 'b-ok' : al === 'Cảnh báo' ? 'b-warn' : 'b-todo';
         return `<tr>
-          <td>${idx + 1}</td><td>${escHtml(c.field)}</td><td>${escHtml(c.subtype||'')}</td><td>${escHtml(c.cqtc)}</td><td>${escHtml(c.tier)}</td>
+          <td>${idx + 1}</td><td>${formatFieldHtml(c.field)}</td><td>${escHtml(c.subtype||'')}</td><td>${escHtml(c.cqtc)}</td><td>${escHtml(c.tier)}</td>
           <td>${calcReqTotal(c)}</td><td>${escHtml(c.caseNo)}</td><td>${escHtml(c.content)}</td>
           <td>${escHtml(c.gdv1||'')}</td><td>${escHtml(c.gdv2||'')}</td><td>${escHtml(c.gdv3||'')}</td>
           <td>${escHtml(c.tl1||'')}</td><td>${escHtml(c.tl2||'')}</td><td>${escHtml(c.tl3||'')}</td>
@@ -809,7 +822,11 @@
         const ins = cArr.reduce((s,x)=>s+Number(x.insufficient||0),0);
         return { received: r, completed: cArr.length, pending: p, reqDone: ok + nok + ins, ok, nok, ins };
       };
-      const normField = f => (f === 'Hóa học' || f === 'Hóa học ma túy' || f === 'Sinh học' ? 'Khác' : f);
+      const normField = f => {
+        if (FIELDS_ORDER.includes(f)) return f;
+        if (f === 'Hóa học' || f === 'Hóa học ma túy' || f === 'Sinh học') return 'Khác';
+        return 'Khác';
+      };
       const fieldRows = FIELDS_ORDER.map(f => ({ label: f, ...calcGroup(c => normField(c.field) === f) }));
       const tierRows = ['xaphuong', 'phong', 'khac'].map(k => ({ label: tierLabel(k), ...calcGroup(c => detectTier(c.tier) === k) }));
       return { fieldRows, tierRows };
@@ -835,7 +852,7 @@
       document.getElementById('report-title-completed').textContent = `Phần II. Hoàn thành (${completedList.length} vụ)`;
       document.getElementById('report-title-pending').textContent = `Phần III. Đang giám định (${pendingList.length} vụ)`;
 
-      const baseCells = (c, idx) => `<td>${idx + 1}</td><td>${escHtml(c.field)}</td><td>${escHtml(c.subtype||'')}</td><td>${escHtml(c.cqtc)}</td><td>${escHtml(c.tier)}</td>` +
+      const baseCells = (c, idx) => `<td>${idx + 1}</td><td>${formatFieldHtml(c.field)}</td><td>${escHtml(c.subtype||'')}</td><td>${escHtml(c.cqtc)}</td><td>${escHtml(c.tier)}</td>` +
         `<td>${calcReqTotal(c)}</td><td>${escHtml(c.caseNo)}</td><td>${escHtml(c.content)}</td>` +
         `<td>${escHtml(c.gdv1||'')}</td><td>${escHtml(c.gdv2||'')}</td><td>${escHtml(c.gdv3||'')}</td>` +
         `<td>${escHtml(c.tl1||'')}</td><td>${escHtml(c.tl2||'')}</td><td>${escHtml(c.tl3||'')}</td>` +
@@ -911,11 +928,7 @@
 
     function renderStaff() {
       const tbody = document.getElementById('tbody-staff');
-      const staffUsers = users.filter(u =>
-        String(u.username || '').trim().toLowerCase() !== 'admin' &&
-        u.role !== 'admin'
-      );
-      const list = staffUsers.map(u => {
+      const list = users.map(u => {
         const n = (u.name || '').trim().toLowerCase();
         const mine = cases.filter(c => [c.gdv1,c.gdv2,c.gdv3,c.tl1,c.tl2,c.tl3].some(v => String(v||'').trim().toLowerCase() === n));
         const lead = mine.filter(c => String(c.gdv1||'').trim().toLowerCase() === n).length;
@@ -925,14 +938,10 @@
       tbody.innerHTML = list || '<tr><td colspan="7">Chưa có dữ liệu.</td></tr>';
     }
     function renderUsers() {
-      document.getElementById('tbody-users').innerHTML = users.map((u, idx) => {
-        const isAdminAccount = String(u.username || '').trim().toLowerCase() === 'admin';
-        const actionHtml = isAdminAccount
-          ? '<span class="muted">Mặc định</span>'
-          : `<button type="button" class="danger" onclick="deleteUser(${idx})">Xóa</button>`;
-        return `<tr><td>${escHtml(u.username)}</td><td>${escHtml(u.name)}</td><td>${u.role === 'admin' ? 'Quản trị' : 'Cán bộ'}</td><td>${escHtml(u.pass)}</td>
-         <td>${actionHtml}</td></tr>`;
-      }).join('');
+      document.getElementById('tbody-users').innerHTML = users.map((u, idx) =>
+        `<tr><td>${escHtml(u.username)}</td><td>${escHtml(u.name)}</td><td>${u.role === 'admin' ? 'Quản trị' : 'Cán bộ'}</td><td>${escHtml(u.pass)}</td>
+         <td><button type="button" class="danger" onclick="deleteUser(${idx})">Xóa</button></td></tr>`
+      ).join('');
     }
     function previewAccount() {
       const name = (document.getElementById('u-name')?.value || '').trim();
@@ -957,11 +966,7 @@
       alert('Đã lưu tài khoản!');
     }
     function deleteUser(idx) {
-      const target = users[idx];
-      if (!target) return;
-      if (String(target.username || '').trim().toLowerCase() === 'admin') {
-        return alert('Không thể xóa tài khoản admin mặc định.');
-      }
+      if (users[idx]?.username === 'admin') return alert('Không thể xóa tài khoản admin mặc định.');
       if (!confirm('Xóa tài khoản này?')) return;
       users.splice(idx, 1);
       saveAll();
@@ -974,10 +979,26 @@
     }
     function getNextSeqForFieldYear(field, year) {
       const code = FIELD_CODES[field] || 'K';
+      if (isNTTField(field)) {
+        const reNTT = new RegExp(`^(\d+)NTT\/[A-ZĐ]+\/${year}$`, 'i');
+        let maxNTT = 0;
+        cases.forEach(c => {
+          if (!isNTTField(c.field)) return;
+          const m = String(c.caseNo || '').trim().match(reNTT);
+          if (m) {
+            const n = parseInt(m[1], 10);
+            if (!isNaN(n) && n > maxNTT) maxNTT = n;
+          }
+        });
+        if (maxNTT === 0) {
+          maxNTT = cases.filter(c => isNTTField(c.field) && String(c.received || '').startsWith(String(year))).length;
+        }
+        return maxNTT + 1;
+      }
       const re = new RegExp(`^(\d+)\/${code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\/${year}$`, 'i');
       let maxSeq = 0;
       cases.forEach(c => {
-        if (c.field !== field) return;
+        if (isNTTField(c.field) || c.field !== field) return;
         const m = String(c.caseNo || '').trim().match(re);
         if (m) {
           const n = parseInt(m[1], 10);
@@ -985,8 +1006,7 @@
         }
       });
       if (maxSeq === 0) {
-        // Dự phòng nếu chưa có số vụ đúng chuẩn: đếm số vụ cùng lĩnh vực trong năm
-        const yrCount = cases.filter(c => c.field === field && String(c.received || '').startsWith(String(year))).length;
+        const yrCount = cases.filter(c => !isNTTField(c.field) && c.field === field && String(c.received || '').startsWith(String(year))).length;
         maxSeq = yrCount;
       }
       return maxSeq + 1;
@@ -1002,9 +1022,11 @@
         sttEl.value = globalNext;
       }
       const yr = (document.getElementById('c-received').value || new Date().toISOString().slice(0,10)).slice(0,4);
-      const fieldSeq = getNextSeqForFieldYear(field, yr);
-      const sttPad = String(Math.max(1, Number(fieldSeq))).padStart(2, '0');
-      document.getElementById('c-caseNo').value = `${sttPad}/${code}/${yr}`;
+      const seq = getNextSeqForFieldYear(field, yr);
+      const seqPad = String(Math.max(1, Number(seq))).padStart(2, '0');
+      document.getElementById('c-caseNo').value = isNTTField(field)
+        ? `${seqPad}NTT/${code}/${yr}`
+        : `${seqPad}/${code}/${yr}`;
     }
     function openForm(id) {
       const c = id ? cases.find(x => x.id === id) : null;
@@ -1260,7 +1282,7 @@
 
   <script>
   (function () {
-    const API_URL = 'https://script.google.com/macros/s/AKfycbySDH1A9vo9m-0LGOZJy3teEZXWD4z_o5amm_fmK-sM74HBlGFzo9837qf14dzLhXvs/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbx4oFX9Ds8t8s8h_OuUsj7hdPlamaZU8p3Iq9VlIbiXhf1btDSVkLakeAJzqaMAhisg/exec';
     let authCreds = { username: '', pass: '' };
 
     window.setApiAuth = function (username, pass) {
