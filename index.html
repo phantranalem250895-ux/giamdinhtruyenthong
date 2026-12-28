@@ -472,8 +472,8 @@
           <div><label>Ngày đề nghị cung cấp mẫu</label><input type="date" id="c-sampleRequestDate" /></div>
           <div><label>Ngày nhận được mẫu bổ sung/CV không cung cấp được mẫu</label><input type="date" id="c-sampleReplyDate" /></div>
           <div><label>Ngày hoàn thành</label><input type="date" id="c-completed" /></div>
-          <div><label>Số hồ sơ lập</label><input id="c-dossierNo" placeholder="VD: HS-01/2026" /></div>
-          <div><label>Số kết luận</label><input id="c-conclusionNo" placeholder="VD: KL-01/2026" /></div>
+          <div><label>Số hồ sơ lập</label><input id="c-dossierNo" /></div>
+          <div><label>Số kết luận</label><input id="c-conclusionNo" /></div>
           <div><label>Khẳng định đúng</label><input type="number" id="c-ok" min="0" value="0" /></div>
           <div><label>Khẳng định không đúng</label><input type="number" id="c-notOk" min="0" value="0" /></div>
           <div><label>Không đủ cơ sở</label><input type="number" id="c-insufficient" min="0" value="0" /></div>
@@ -494,8 +494,8 @@
         <div style="margin-bottom:10px;"><label>Ngày nhận được mẫu bổ sung/CV không cung cấp được mẫu</label><input type="date" id="cm-sampleReplyDate" /></div>
         <div style="margin-bottom:10px;"><label>Ngày hoàn thành</label><input type="date" id="cm-completed" /></div>
         <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-          <div><label>Số hồ sơ lập</label><input id="cm-dossierNo" placeholder="VD: HS-01/2026" /></div>
-          <div><label>Số kết luận</label><input id="cm-conclusionNo" placeholder="VD: KL-01/2026" /></div>
+          <div><label>Số hồ sơ lập</label><input id="cm-dossierNo" /></div>
+          <div><label>Số kết luận</label><input id="cm-conclusionNo" /></div>
         </div>
         <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;gap:8px;">
           <div><label>KĐ đúng</label><input type="number" id="cm-ok" min="0" value="0" /></div>
@@ -1310,7 +1310,7 @@
 
   <script>
   (function () {
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwLw0Tixic-FCotqGcvwr7x7V5nl0bJOBARlptE8hcvD3Qypdu0HisS224i-6pif0vj/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwXt_poGTPBsMSd_U3aP1ylqjPDMN-qlsga9sWiupaXV8VBHY8k6Gsb66EGXlD3o0Rw/exec';
     let authCreds = { username: '', pass: '' };
 
     window.setApiAuth = function (username, pass) {
@@ -1456,7 +1456,9 @@
         const serverDone = String(sc.completed || '');
         const pendingDone = String(p.completed || '');
         // Nếu server chưa có cập nhật mới hơn (hoặc vẫn rỗng), giữ bản cập nhật của staff
-        if (!serverDone && pendingDone) {
+        const serverDC = String(sc.dossierConclusionNo || sc.dossierNo || sc.conclusionNo || '').trim();
+        const pendingDC = String(p.dossierConclusionNo || p.dossierNo || p.conclusionNo || '').trim();
+        if ((!serverDone && pendingDone) || (!serverDC && pendingDC)) {
           return { ...sc, ...p };
         }
         if (p.updatedAt && (!sc.updatedAt || p.updatedAt >= sc.updatedAt)) {
@@ -1507,13 +1509,17 @@
       const c = cases.find(x => x.id === id);
       if (!c) { isSavingComplete = false; if (btn) { btn.disabled = false; btn.textContent = oldBtnText; } return; }
 
+      const dossierNo = document.getElementById('cm-dossierNo').value.trim();
+      const conclusionNo = document.getElementById('cm-conclusionNo').value.trim();
+      const dossierConclusionNo = (dossierNo || conclusionNo) ? `${dossierNo}\n${conclusionNo}` : '';
       const patch = {
         id,
         sampleRequestDate: document.getElementById('cm-sampleRequestDate').value,
         sampleReplyDate: document.getElementById('cm-sampleReplyDate').value,
         completed: document.getElementById('cm-completed').value,
-        dossierNo: document.getElementById('cm-dossierNo').value.trim(),
-        conclusionNo: document.getElementById('cm-conclusionNo').value.trim(),
+        dossierNo,
+        conclusionNo,
+        dossierConclusionNo,
         ok: Number(document.getElementById('cm-ok').value || 0),
         notOk: Number(document.getElementById('cm-notOk').value || 0),
         insufficient: Number(document.getElementById('cm-insufficient').value || 0)
