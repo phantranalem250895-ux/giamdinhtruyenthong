@@ -47,6 +47,13 @@
     .b-ok { background: var(--ok-bg); color: var(--ok-text); }
     .b-warn { background: var(--warn-bg); color: var(--warn-text); }
     .b-todo { background: var(--todo-bg); color: var(--todo-text); }
+    .b-explain { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+    .b-explain-done { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+    #app tbody tr.row-explain-alert { background: #fff7ed !important; }
+    #app tbody tr.row-explain-alert:hover { background: #ffedd5 !important; }
+    .explain-box { border: 1.5px solid #fdba74; background: #fff7ed; border-radius: 8px; padding: 10px 12px; margin-top: 12px; }
+    .explain-box .explain-title { font-size: 12px; font-weight: 800; color: #9a3412; margin-bottom: 6px; text-transform: uppercase; }
+    .explain-readonly { background: #ffffff; border: 1px solid #fed7aa; border-radius: 6px; padding: 7px 9px; font-size: 12.5px; color: #7c2d12; white-space: pre-wrap; margin-bottom: 8px; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.58); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
     .modal-backdrop.open { display: flex; }
     .modal { background: #fff; border-radius: 12px; width: 100%; max-width: 960px; max-height: 92vh; overflow: auto; padding: 18px 20px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
@@ -327,7 +334,7 @@
                   <th>STT</th><th>Lĩnh vực</th><th>Loại hình</th><th>CQTC, số QĐTC, ngày</th><th>Cấp Điều tra viên thụ lý</th><th>Số lượng yêu cầu</th><th>Số vụ giám định</th><th>Nội dung vụ việc</th>
                   <th>Giám định viên 1</th><th>Giám định viên 2</th><th>Giám định viên 3</th><th>Trợ lý 1</th><th>Trợ lý 2</th><th>Trợ lý 3</th>
                   <th>Ngày tiếp nhận</th><th>Thời hạn giám định</th><th>Ngày đề nghị cung cấp mẫu</th><th class="col-mau-bo-sung">Ngày nhận được mẫu bổ sung/<br>CV không cung cấp được mẫu</th><th>Ngày hoàn thành</th><th>Số hồ sơ lập/<br>Số kết luận</th><th>Số ngày xử lý</th>
-                  <th>Khẳng định đúng</th><th>Khẳng định không đúng</th><th>Không đủ cơ sở</th><th>Mức độ cảnh báo</th><th class="no-print">Thao tác</th>
+                  <th>Khẳng định đúng</th><th>Khẳng định không đúng</th><th>Không đủ cơ sở</th><th>Mức độ cảnh báo</th><th>Yêu cầu giải trình</th><th>Ý kiến giải trình</th><th class="no-print">Thao tác</th>
                 </tr>
               </thead>
               <tbody id="tbody-cases"></tbody>
@@ -480,6 +487,10 @@
           <div><label>Không đủ cơ sở</label><input type="number" id="c-insufficient" min="0" value="0" /></div>
         </div>
         <div style="margin-top:10px;"><label>Nội dung vụ việc</label><textarea id="c-content" required></textarea></div>
+        <div style="margin-top:10px;">
+          <label style="color:#9a3412;">Yêu cầu giải trình (Admin nhập - chỉ hiện trên Danh sách vụ việc, không đưa lên Sheet/Báo cáo)</label>
+          <textarea id="c-explainRequest" placeholder="Nhập nội dung yêu cầu cán bộ đứng tên giải trình (để trống nếu không yêu cầu)..."></textarea>
+        </div>
         <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn-light" onclick="closeModal()">Hủy</button><button type="submit" id="btn-save-case" class="btn-dark">Lưu vụ việc</button></div>
       </form>
     </div>
@@ -503,6 +514,12 @@
           <div><label>KĐ đúng</label><input type="number" id="cm-ok" min="0" value="0" /></div>
           <div><label>KĐ không đúng</label><input type="number" id="cm-notOk" min="0" value="0" /></div>
           <div><label>Không đủ CS</label><input type="number" id="cm-insufficient" min="0" value="0" /></div>
+        </div>
+        <div id="cm-explain-section" class="explain-box" style="display:none;">
+          <div class="explain-title">⚠ Yêu cầu giải trình của Quản trị</div>
+          <div id="cm-explain-request-view" class="explain-readonly"></div>
+          <label for="cm-explain-reply" style="color:#9a3412;">Ý kiến giải trình của bạn</label>
+          <textarea id="cm-explain-reply" placeholder="Nhập nội dung giải trình bổ sung..."></textarea>
         </div>
         <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px;">
           <button type="button" class="btn-light" onclick="closeCompleteModal()">Hủy</button>
@@ -809,11 +826,19 @@
         staffSel.innerHTML = '<option value="">Tất cả cán bộ</option>' + names.map(n => `<option ${n===cur?'selected':''}>${escHtml(n)}</option>`).join('');
       }
       const tbody = document.getElementById('tbody-cases');
-      if (!list.length) { tbody.innerHTML = '<tr><td colspan="26">Không có vụ việc nào phù hợp.</td></tr>'; return; }
+      if (!list.length) { tbody.innerHTML = '<tr><td colspan="28">Không có vụ việc nào phù hợp.</td></tr>'; return; }
       tbody.innerHTML = list.map((c, idx) => {
         const al = calcAlert(c);
         const bc = al === 'Hoàn thành' ? 'b-ok' : al === 'Cảnh báo' ? 'b-warn' : 'b-todo';
-        return `<tr>
+        const hasExplainReq = !!String(c.explainRequest || '').trim();
+        const hasExplainReply = !!String(c.explainReply || '').trim();
+        const rowClass = (hasExplainReq && !hasExplainReply) ? ' class="row-explain-alert"' : '';
+        const explainBadge = hasExplainReq
+          ? (hasExplainReply
+              ? '<div style="margin-top:4px;"><span class="badge b-explain-done">Đã giải trình</span></div>'
+              : '<div style="margin-top:4px;"><span class="badge b-explain">⚠ Cần giải trình</span></div>')
+          : '';
+        return `<tr${rowClass}>
           <td>${idx + 1}</td><td>${formatFieldHtml(c.field)}</td><td>${escHtml(c.subtype||'')}</td><td>${escHtml(c.cqtc)}</td><td>${escHtml(c.tier)}</td>
           <td>${calcReqTotal(c)}</td><td>${escHtml(c.caseNo)}</td><td>${escHtml(c.content)}</td>
           <td>${escHtml(c.gdv1||'')}</td><td>${escHtml(c.gdv2||'')}</td><td>${escHtml(c.gdv3||'')}</td>
@@ -821,7 +846,9 @@
           <td>${fmtDate(c.received)}</td><td>${c.deadline ? fmtDate(c.deadline) : 'Không'}</td>
           <td>${fmtDate(c.sampleRequestDate)}</td><td>${fmtDate(c.sampleReplyDate)}</td><td>${fmtDate(c.completed)}</td><td>${formatDossierConclusionHtml(c)}</td>
           <td>${calcDays(c)}</td><td>${c.ok||0}</td><td>${c.notOk||0}</td><td>${c.insufficient||0}</td>
-          <td><span class="badge ${bc}">${al}</span></td>
+          <td><span class="badge ${bc}">${al}</span>${explainBadge}</td>
+          <td style="text-align:left !important;min-width:160px;white-space:pre-wrap;">${hasExplainReq ? escHtml(c.explainRequest) : '<span class="muted">—</span>'}</td>
+          <td style="text-align:left !important;min-width:160px;white-space:pre-wrap;">${hasExplainReply ? escHtml(c.explainReply) : '<span class="muted">—</span>'}</td>
           <td class="actions-cell no-print">
             <button type="button" class="btn-light" onclick="openCompleteModal('${c.id}')">Cập nhật</button>
             ${isAdmin ? `<button type="button" class="btn-dark" onclick="openForm('${c.id}')">Sửa</button> <button type="button" class="danger" onclick="deleteCase('${c.id}')">Xóa</button>` : ''}
@@ -1082,6 +1109,8 @@
         document.getElementById('c-' + k).value = c ? (c[k]||'') : (k === 'received' ? new Date().toISOString().slice(0,10) : '');
       });
       ['ok','notOk','insufficient'].forEach(k => document.getElementById('c-' + k).value = c ? (c[k]||0) : 0);
+      const exReqEl = document.getElementById('c-explainRequest');
+      if (exReqEl) exReqEl.value = c ? (c.explainRequest || '') : '';
       if (!c) autoFillCaseNo();
       document.getElementById('modal').classList.add('open');
     }
@@ -1125,7 +1154,9 @@
         ok: Number(document.getElementById('c-ok').value || 0),
         notOk: Number(document.getElementById('c-notOk').value || 0),
         insufficient: Number(document.getElementById('c-insufficient').value || 0),
-        content: document.getElementById('c-content').value.trim()
+        content: document.getElementById('c-content').value.trim(),
+        explainRequest: (document.getElementById('c-explainRequest')?.value || '').trim(),
+        explainReply: (cases.find(x => x.id === id)?.explainReply || '').trim()
       };
       const idx = cases.findIndex(x => x.id === id);
       if (idx >= 0) cases[idx] = obj; else cases.push(obj);
@@ -1200,6 +1231,21 @@
       document.getElementById('cm-ok').value = c.ok || 0;
       document.getElementById('cm-notOk').value = c.notOk || 0;
       document.getElementById('cm-insufficient').value = c.insufficient || 0;
+      const exSec = document.getElementById('cm-explain-section');
+      const exView = document.getElementById('cm-explain-request-view');
+      const exReply = document.getElementById('cm-explain-reply');
+      const reqText = String(c.explainRequest || '').trim();
+      if (exSec && exView && exReply) {
+        if (reqText) {
+          exSec.style.display = 'block';
+          exView.textContent = reqText;
+          exReply.value = String(c.explainReply || '').trim();
+        } else {
+          exSec.style.display = 'none';
+          exView.textContent = '';
+          exReply.value = '';
+        }
+      }
       document.getElementById('complete-modal').classList.add('open');
     }
     function closeCompleteModal() { document.getElementById('complete-modal').classList.remove('open'); }
@@ -1214,6 +1260,9 @@
       c.ok = Number(document.getElementById('cm-ok').value || 0);
       c.notOk = Number(document.getElementById('cm-notOk').value || 0);
       c.insufficient = Number(document.getElementById('cm-insufficient').value || 0);
+      if (String(c.explainRequest || '').trim()) {
+        c.explainReply = (document.getElementById('cm-explain-reply')?.value || '').trim();
+      }
       saveAll();
       closeCompleteModal();
       renderAll();
@@ -1338,7 +1387,7 @@
 
   <script>
   (function () {
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzeTC9M3qKZYN_FckQmJ12sd-EqhxOxPouN5LbKhyjGJbUiVVnvnadnnctIbB1Q3QxB/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbw3O2us_ZFPKlZeSIUlmJHghYc7G7cpEoQVZxB4lv2MHH6Y_4oQtQl0aAXLJD8ZJtEs/exec';
     let authCreds = { username: '', pass: '' };
 
     window.setApiAuth = function (username, pass) {
@@ -1478,21 +1527,36 @@
         pendingMap = JSON.parse(localStorage.getItem('kths_pending_updates_v1') || '{}') || {};
       } catch { pendingMap = {}; }
 
+      const localExplainMap = {};
+      (cases || []).forEach(lc => {
+        if (lc && (lc.explainRequest || lc.explainReply)) {
+          localExplainMap[lc.id] = {
+            explainRequest: lc.explainRequest || '',
+            explainReply: lc.explainReply || ''
+          };
+        }
+      });
       cases = serverCases.map(sc => {
+        const ex = localExplainMap[sc.id];
+        const base = ex ? {
+          ...sc,
+          explainRequest: sc.explainRequest || ex.explainRequest,
+          explainReply: sc.explainReply || ex.explainReply
+        } : sc;
         const p = pendingMap[sc.id];
-        if (!p) return sc;
+        if (!p) return base;
         const serverDone = String(sc.completed || '');
         const pendingDone = String(p.completed || '');
         // Nếu server chưa có cập nhật mới hơn (hoặc vẫn rỗng), giữ bản cập nhật của staff
         const serverDC = String(sc.dossierConclusionNo || sc.dossierNo || sc.conclusionNo || '').trim();
         const pendingDC = String(p.dossierConclusionNo || p.dossierNo || p.conclusionNo || '').trim();
         if ((!serverDone && pendingDone) || (!serverDC && pendingDC)) {
-          return { ...sc, ...p };
+          return { ...base, ...p };
         }
         if (p.updatedAt && (!sc.updatedAt || p.updatedAt >= sc.updatedAt)) {
-          return { ...sc, ...p };
+          return { ...base, ...p };
         }
-        return sc;
+        return base;
       });
       ensureStaffAccountsFromCases(cases);
     }
@@ -1550,7 +1614,11 @@
         dossierConclusionNo,
         ok: Number(document.getElementById('cm-ok').value || 0),
         notOk: Number(document.getElementById('cm-notOk').value || 0),
-        insufficient: Number(document.getElementById('cm-insufficient').value || 0)
+        insufficient: Number(document.getElementById('cm-insufficient').value || 0),
+        explainRequest: c.explainRequest || '',
+        explainReply: String(c.explainRequest || '').trim()
+          ? (document.getElementById('cm-explain-reply')?.value || '').trim()
+          : (c.explainReply || '')
       };
 
       Object.assign(c, patch);
