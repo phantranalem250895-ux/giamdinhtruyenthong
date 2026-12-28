@@ -1386,7 +1386,7 @@
 
   <script>
   (function () {
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxfFcgp1BlC2-3GBpuX-rMuiQa7xpA2KCeRFdEqwnj07OHlxpAt5-hSROdXQMwymI4N/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxKgfShN_dD5cIsbBOxRmPf1b72-kNuES6Jh73pELSXbULuArD1zyU0kiVK8Hp2ktCH/exec';
     let authCreds = { username: '', pass: '' };
 
     window.setApiAuth = function (username, pass) {
@@ -1537,11 +1537,11 @@
       });
       cases = serverCases.map(sc => {
         const ex = localExplainMap[sc.id];
-        const base = ex ? {
+        const base = {
           ...sc,
-          explainRequest: sc.explainRequest || ex.explainRequest,
-          explainReply: sc.explainReply || ex.explainReply
-        } : sc;
+          explainRequest: String(sc.explainRequest ?? '').trim() ? String(sc.explainRequest).trim() : (ex ? ex.explainRequest : ''),
+          explainReply: String(sc.explainReply ?? '').trim() ? String(sc.explainReply).trim() : (ex ? ex.explainReply : '')
+        };
         const p = pendingMap[sc.id];
         if (!p) return base;
         const serverDone = String(sc.completed || '');
