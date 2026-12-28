@@ -505,11 +505,10 @@
         <div style="margin-bottom:10px;"><label>Ngày đề nghị cung cấp mẫu</label><input type="date" id="cm-sampleRequestDate" /></div>
         <div style="margin-bottom:10px;"><label>Ngày nhận được mẫu bổ sung/CV không cung cấp được mẫu</label><input type="date" id="cm-sampleReplyDate" /></div>
         <div style="margin-bottom:10px;"><label>Ngày hoàn thành</label><input type="date" id="cm-completed" /></div>
-        <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px;">
+        <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
           <div><label>Số hồ sơ lập</label><input id="cm-dossierNo" placeholder="VD: 01GT0126/501CH," /></div>
           <div><label>Số kết luận</label><input id="cm-conclusionNo" placeholder="VD: 01/KL-KTHS" /></div>
         </div>
-        <div class="muted" style="margin-bottom:10px;">Gợi ý định dạng: <strong>01GT0126/501CH, 01/KL-KTHS</strong> (sau dấu phẩy tự xuống dòng).</div>
         <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;gap:8px;">
           <div><label>KĐ đúng</label><input type="number" id="cm-ok" min="0" value="0" /></div>
           <div><label>KĐ không đúng</label><input type="number" id="cm-notOk" min="0" value="0" /></div>
@@ -1387,7 +1386,7 @@
 
   <script>
   (function () {
-    const API_URL = 'https://script.google.com/macros/s/AKfycbw3O2us_ZFPKlZeSIUlmJHghYc7G7cpEoQVZxB4lv2MHH6Y_4oQtQl0aAXLJD8ZJtEs/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxfFcgp1BlC2-3GBpuX-rMuiQa7xpA2KCeRFdEqwnj07OHlxpAt5-hSROdXQMwymI4N/exec';
     let authCreds = { username: '', pass: '' };
 
     window.setApiAuth = function (username, pass) {
