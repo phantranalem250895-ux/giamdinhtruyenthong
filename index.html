@@ -494,10 +494,11 @@
         <div style="margin-bottom:10px;"><label>Ngày đề nghị cung cấp mẫu</label><input type="date" id="cm-sampleRequestDate" /></div>
         <div style="margin-bottom:10px;"><label>Ngày nhận được mẫu bổ sung/CV không cung cấp được mẫu</label><input type="date" id="cm-sampleReplyDate" /></div>
         <div style="margin-bottom:10px;"><label>Ngày hoàn thành</label><input type="date" id="cm-completed" /></div>
-        <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-          <div><label>Số hồ sơ lập</label><input id="cm-dossierNo" /></div>
-          <div><label>Số kết luận</label><input id="cm-conclusionNo" /></div>
+        <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px;">
+          <div><label>Số hồ sơ lập</label><input id="cm-dossierNo" placeholder="VD: 01GT0126/501CH," /></div>
+          <div><label>Số kết luận</label><input id="cm-conclusionNo" placeholder="VD: 01/KL-KTHS" /></div>
         </div>
+        <div class="muted" style="margin-bottom:10px;">Gợi ý định dạng: <strong>01GT0126/501CH, 01/KL-KTHS</strong> (sau dấu phẩy tự xuống dòng).</div>
         <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;gap:8px;">
           <div><label>KĐ đúng</label><input type="number" id="cm-ok" min="0" value="0" /></div>
           <div><label>KĐ không đúng</label><input type="number" id="cm-notOk" min="0" value="0" /></div>
@@ -620,9 +621,19 @@
       let conclusion = String(c?.conclusionNo ?? '').trim();
       const combined = String(c?.dossierConclusionNo ?? c?.caseConclusion ?? '').trim();
       if (!dossier && !conclusion && combined) {
-        const parts = combined.split(/\r?\n|\s*\/\s*/);
-        dossier = (parts[0] || '').trim();
-        conclusion = (parts.slice(1).join('/') || '').trim();
+        if (combined.includes(',')) {
+          const idx = combined.indexOf(',');
+          dossier = combined.slice(0, idx).trim();
+          conclusion = combined.slice(idx + 1).trim();
+        } else if (combined.includes('\n') || combined.includes('\r')) {
+          const parts = combined.split(/\r?\n/);
+          dossier = (parts[0] || '').trim();
+          conclusion = (parts.slice(1).join('\n') || '').trim();
+        } else {
+          const parts = combined.split(/\s*\/\s*/);
+          dossier = (parts[0] || '').trim();
+          conclusion = (parts.slice(1).join('/') || '').trim();
+        }
       }
       return { dossier, conclusion };
     }
@@ -630,7 +641,7 @@
       const { dossier, conclusion } = getDossierConclusion(c);
       if (!dossier && !conclusion) return '';
       const d = dossier ? (dossier.endsWith(',') ? dossier : `${dossier},`) : '-';
-      const k = conclusion || '-';
+      const k = conclusion ? conclusion.replace(/^,+\s*/, '') : '-';
       return `<div style="white-space:nowrap;line-height:1.35;">${escHtml(d)}<br>${escHtml(k)}</div>`;
     }
     function formatFieldHtml(field) {
@@ -1172,6 +1183,20 @@
       const dcInit = getDossierConclusion(c);
       document.getElementById('cm-dossierNo').value = dcInit.dossier;
       document.getElementById('cm-conclusionNo').value = dcInit.conclusion;
+      const cmD = document.getElementById('cm-dossierNo');
+      const cmK = document.getElementById('cm-conclusionNo');
+      if (cmD && cmK && !cmD.dataset.commaBound) {
+        cmD.dataset.commaBound = '1';
+        cmD.addEventListener('input', () => {
+          if (cmD.value.includes(',')) {
+            const idx = cmD.value.indexOf(',');
+            const left = cmD.value.slice(0, idx).trim();
+            const right = cmD.value.slice(idx + 1).trim();
+            cmD.value = left;
+            if (right) cmK.value = right;
+          }
+        });
+      }
       document.getElementById('cm-ok').value = c.ok || 0;
       document.getElementById('cm-notOk').value = c.notOk || 0;
       document.getElementById('cm-insufficient').value = c.insufficient || 0;
@@ -1313,7 +1338,7 @@
 
   <script>
   (function () {
-    const API_URL = 'https://script.google.com/macros/s/AKfycbz461RH1GGWMp4X7nMNjGqHQnxv9GMEwmF241th-tGWxWQPKgqB9d4DJZV5I0kxpxFw/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzeTC9M3qKZYN_FckQmJ12sd-EqhxOxPouN5LbKhyjGJbUiVVnvnadnnctIbB1Q3QxB/exec';
     let authCreds = { username: '', pass: '' };
 
     window.setApiAuth = function (username, pass) {
