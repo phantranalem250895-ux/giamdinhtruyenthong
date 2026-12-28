@@ -216,11 +216,12 @@
       #app table.report-table th:nth-child(16),
       #app table.report-table th:nth-child(17) { width: 4.6% !important; }
       #app table.report-table th:nth-child(18) { width: 6.2% !important; }
-      #app table.report-table th:nth-child(19) { width: 4.6% !important; }
-      #app table.report-table th:nth-child(20) { width: 3.1% !important; }
-      #app table.report-table th:nth-child(21),
+      #app table.report-table th:nth-child(19) { width: 4.4% !important; }
+      #app table.report-table th:nth-child(20) { width: 5.2% !important; }
+      #app table.report-table th:nth-child(21) { width: 2.9% !important; }
       #app table.report-table th:nth-child(22),
-      #app table.report-table th:nth-child(23) { width: 3.0% !important; }
+      #app table.report-table th:nth-child(23),
+      #app table.report-table th:nth-child(24) { width: 2.8% !important; }
       .report-group-summary table th:nth-child(n) {
         width: auto !important;
       }
@@ -324,7 +325,7 @@
                 <tr>
                   <th>STT</th><th>Lĩnh vực</th><th>Loại hình</th><th>CQTC, số QĐTC, ngày</th><th>Cấp Điều tra viên thụ lý</th><th>Số lượng yêu cầu</th><th>Số vụ giám định</th><th>Nội dung vụ việc</th>
                   <th>Giám định viên 1</th><th>Giám định viên 2</th><th>Giám định viên 3</th><th>Trợ lý 1</th><th>Trợ lý 2</th><th>Trợ lý 3</th>
-                  <th>Ngày tiếp nhận</th><th>Thời hạn giám định</th><th>Ngày đề nghị cung cấp mẫu</th><th class="col-mau-bo-sung">Ngày nhận được mẫu bổ sung/<br>CV không cung cấp được mẫu</th><th>Ngày hoàn thành</th><th>Số ngày xử lý</th>
+                  <th>Ngày tiếp nhận</th><th>Thời hạn giám định</th><th>Ngày đề nghị cung cấp mẫu</th><th class="col-mau-bo-sung">Ngày nhận được mẫu bổ sung/<br>CV không cung cấp được mẫu</th><th>Ngày hoàn thành</th><th>Số hồ sơ lập/<br>Số kết luận</th><th>Số ngày xử lý</th>
                   <th>Khẳng định đúng</th><th>Khẳng định không đúng</th><th>Không đủ cơ sở</th><th>Mức độ cảnh báo</th><th class="no-print">Thao tác</th>
                 </tr>
               </thead>
@@ -384,7 +385,7 @@
           <div class="report-section-title" id="report-title-completed">Phần II. Hoàn thành (0 vụ)</div>
           <div class="table-wrap" style="max-height:none;">
             <table class="report-table" style="min-width:2100px;">
-              <thead><tr><th>STT</th><th>Lĩnh vực</th><th>Loại hình</th><th>CQTC, số QĐTC, ngày</th><th>Cấp ĐTV thụ lý</th><th>SL yêu cầu</th><th>Số vụ GĐ</th><th>Nội dung</th><th>GĐV 1</th><th>GĐV 2</th><th>GĐV 3</th><th>Trợ lý 1</th><th>Trợ lý 2</th><th>Trợ lý 3</th><th>Ngày tiếp nhận</th><th>Thời hạn GĐ</th><th>Ngày đề nghị mẫu</th><th class="col-mau-bo-sung">Ngày nhận mẫu bổ sung/<br>CV không cung cấp được mẫu</th><th>Ngày hoàn thành</th><th>Số ngày XL</th><th>KĐ đúng</th><th>KĐ không đúng</th><th>Không đủ CS</th></tr></thead>
+              <thead><tr><th>STT</th><th>Lĩnh vực</th><th>Loại hình</th><th>CQTC, số QĐTC, ngày</th><th>Cấp ĐTV thụ lý</th><th>SL yêu cầu</th><th>Số vụ GĐ</th><th>Nội dung</th><th>GĐV 1</th><th>GĐV 2</th><th>GĐV 3</th><th>Trợ lý 1</th><th>Trợ lý 2</th><th>Trợ lý 3</th><th>Ngày tiếp nhận</th><th>Thời hạn GĐ</th><th>Ngày đề nghị mẫu</th><th class="col-mau-bo-sung">Ngày nhận mẫu bổ sung/<br>CV không cung cấp được mẫu</th><th>Ngày hoàn thành</th><th>Số hồ sơ lập/<br>Số kết luận</th><th>Số ngày XL</th><th>KĐ đúng</th><th>KĐ không đúng</th><th>Không đủ CS</th></tr></thead>
               <tbody id="report-tbody-completed"></tbody>
             </table>
           </div>
@@ -392,7 +393,7 @@
           <div class="report-section-title" id="report-title-pending">Phần III. Đang giám định (0 vụ)</div>
           <div class="table-wrap" style="max-height:none;">
             <table class="report-table" style="min-width:2100px;">
-              <thead><tr><th>STT</th><th>Lĩnh vực</th><th>Loại hình</th><th>CQTC, số QĐTC, ngày</th><th>Cấp ĐTV thụ lý</th><th>SL yêu cầu</th><th>Số vụ GĐ</th><th>Nội dung</th><th>GĐV 1</th><th>GĐV 2</th><th>GĐV 3</th><th>Trợ lý 1</th><th>Trợ lý 2</th><th>Trợ lý 3</th><th>Ngày tiếp nhận</th><th>Thời hạn GĐ</th><th>Ngày đề nghị mẫu</th><th class="col-mau-bo-sung">Ngày nhận mẫu bổ sung/<br>CV không cung cấp được mẫu</th><th>Ngày hoàn thành</th><th>Số ngày XL</th><th>KĐ đúng</th><th>KĐ không đúng</th><th>Không đủ CS</th></tr></thead>
+              <thead><tr><th>STT</th><th>Lĩnh vực</th><th>Loại hình</th><th>CQTC, số QĐTC, ngày</th><th>Cấp ĐTV thụ lý</th><th>SL yêu cầu</th><th>Số vụ GĐ</th><th>Nội dung</th><th>GĐV 1</th><th>GĐV 2</th><th>GĐV 3</th><th>Trợ lý 1</th><th>Trợ lý 2</th><th>Trợ lý 3</th><th>Ngày tiếp nhận</th><th>Thời hạn GĐ</th><th>Ngày đề nghị mẫu</th><th class="col-mau-bo-sung">Ngày nhận mẫu bổ sung/<br>CV không cung cấp được mẫu</th><th>Ngày hoàn thành</th><th>Số hồ sơ lập/<br>Số kết luận</th><th>Số ngày XL</th><th>KĐ đúng</th><th>KĐ không đúng</th><th>Không đủ CS</th></tr></thead>
               <tbody id="report-tbody-pending"></tbody>
             </table>
           </div>
@@ -471,6 +472,8 @@
           <div><label>Ngày đề nghị cung cấp mẫu</label><input type="date" id="c-sampleRequestDate" /></div>
           <div><label>Ngày nhận được mẫu bổ sung/CV không cung cấp được mẫu</label><input type="date" id="c-sampleReplyDate" /></div>
           <div><label>Ngày hoàn thành</label><input type="date" id="c-completed" /></div>
+          <div><label>Số hồ sơ lập</label><input id="c-dossierNo" placeholder="VD: HS-01/2026" /></div>
+          <div><label>Số kết luận</label><input id="c-conclusionNo" placeholder="VD: KL-01/2026" /></div>
           <div><label>Khẳng định đúng</label><input type="number" id="c-ok" min="0" value="0" /></div>
           <div><label>Khẳng định không đúng</label><input type="number" id="c-notOk" min="0" value="0" /></div>
           <div><label>Không đủ cơ sở</label><input type="number" id="c-insufficient" min="0" value="0" /></div>
@@ -490,6 +493,10 @@
         <div style="margin-bottom:10px;"><label>Ngày đề nghị cung cấp mẫu</label><input type="date" id="cm-sampleRequestDate" /></div>
         <div style="margin-bottom:10px;"><label>Ngày nhận được mẫu bổ sung/CV không cung cấp được mẫu</label><input type="date" id="cm-sampleReplyDate" /></div>
         <div style="margin-bottom:10px;"><label>Ngày hoàn thành</label><input type="date" id="cm-completed" /></div>
+        <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <div><label>Số hồ sơ lập</label><input id="cm-dossierNo" placeholder="VD: HS-01/2026" /></div>
+          <div><label>Số kết luận</label><input id="cm-conclusionNo" placeholder="VD: KL-01/2026" /></div>
+        </div>
         <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;gap:8px;">
           <div><label>KĐ đúng</label><input type="number" id="cm-ok" min="0" value="0" /></div>
           <div><label>KĐ không đúng</label><input type="number" id="cm-notOk" min="0" value="0" /></div>
@@ -606,6 +613,22 @@
     }
     function isNTTField(field) {
       return String(field || '').includes('(NTT)');
+    }
+    function getDossierConclusion(c) {
+      let dossier = String(c?.dossierNo ?? '').trim();
+      let conclusion = String(c?.conclusionNo ?? '').trim();
+      const combined = String(c?.dossierConclusionNo ?? c?.caseConclusion ?? '').trim();
+      if (!dossier && !conclusion && combined) {
+        const parts = combined.split(/\r?\n|\s*\/\s*/);
+        dossier = (parts[0] || '').trim();
+        conclusion = (parts.slice(1).join('/') || '').trim();
+      }
+      return { dossier, conclusion };
+    }
+    function formatDossierConclusionHtml(c) {
+      const { dossier, conclusion } = getDossierConclusion(c);
+      if (!dossier && !conclusion) return '';
+      return `${escHtml(dossier || '-')}<br>${escHtml(conclusion || '-')}`;
     }
     function formatFieldHtml(field) {
       const f = String(field || '');
@@ -772,7 +795,7 @@
         staffSel.innerHTML = '<option value="">Tất cả cán bộ</option>' + names.map(n => `<option ${n===cur?'selected':''}>${escHtml(n)}</option>`).join('');
       }
       const tbody = document.getElementById('tbody-cases');
-      if (!list.length) { tbody.innerHTML = '<tr><td colspan="25">Không có vụ việc nào phù hợp.</td></tr>'; return; }
+      if (!list.length) { tbody.innerHTML = '<tr><td colspan="26">Không có vụ việc nào phù hợp.</td></tr>'; return; }
       tbody.innerHTML = list.map((c, idx) => {
         const al = calcAlert(c);
         const bc = al === 'Hoàn thành' ? 'b-ok' : al === 'Cảnh báo' ? 'b-warn' : 'b-todo';
@@ -782,7 +805,7 @@
           <td>${escHtml(c.gdv1||'')}</td><td>${escHtml(c.gdv2||'')}</td><td>${escHtml(c.gdv3||'')}</td>
           <td>${escHtml(c.tl1||'')}</td><td>${escHtml(c.tl2||'')}</td><td>${escHtml(c.tl3||'')}</td>
           <td>${fmtDate(c.received)}</td><td>${c.deadline ? fmtDate(c.deadline) : 'Không'}</td>
-          <td>${fmtDate(c.sampleRequestDate)}</td><td>${fmtDate(c.sampleReplyDate)}</td><td>${fmtDate(c.completed)}</td>
+          <td>${fmtDate(c.sampleRequestDate)}</td><td>${fmtDate(c.sampleReplyDate)}</td><td>${fmtDate(c.completed)}</td><td>${formatDossierConclusionHtml(c)}</td>
           <td>${calcDays(c)}</td><td>${c.ok||0}</td><td>${c.notOk||0}</td><td>${c.insufficient||0}</td>
           <td><span class="badge ${bc}">${al}</span></td>
           <td class="actions-cell no-print">
@@ -864,12 +887,12 @@
         : '<tr><td colspan="19">Không có vụ tiếp nhận trong kỳ</td></tr>';
 
       document.getElementById('report-tbody-completed').innerHTML = completedList.length
-        ? completedList.map((c, i) => `<tr>${baseCells(c, i)}<td>${fmtDate(c.completed)}</td><td>${calcDays(c)}</td><td>${c.ok||0}</td><td>${c.notOk||0}</td><td>${c.insufficient||0}</td></tr>`).join('')
-        : '<tr><td colspan="23">Không có vụ hoàn thành trong kỳ</td></tr>';
+        ? completedList.map((c, i) => `<tr>${baseCells(c, i)}<td>${fmtDate(c.completed)}</td><td>${formatDossierConclusionHtml(c)}</td><td>${calcDays(c)}</td><td>${c.ok||0}</td><td>${c.notOk||0}</td><td>${c.insufficient||0}</td></tr>`).join('')
+        : '<tr><td colspan="24">Không có vụ hoàn thành trong kỳ</td></tr>';
 
       document.getElementById('report-tbody-pending').innerHTML = pendingList.length
-        ? pendingList.map((c, i) => `<tr>${baseCells(c, i)}<td>${fmtDate(c.completed)}</td><td>${calcDays(c)}</td><td>${c.ok||0}</td><td>${c.notOk||0}</td><td>${c.insufficient||0}</td></tr>`).join('')
-        : '<tr><td colspan="23">Không có vụ đang giám định</td></tr>';
+        ? pendingList.map((c, i) => `<tr>${baseCells(c, i)}<td>${fmtDate(c.completed)}</td><td>${formatDossierConclusionHtml(c)}</td><td>${calcDays(c)}</td><td>${c.ok||0}</td><td>${c.notOk||0}</td><td>${c.insufficient||0}</td></tr>`).join('')
+        : '<tr><td colspan="24">Không có vụ đang giám định</td></tr>';
 
       const { fieldRows, tierRows } = buildSummaryBlocks(receivedList, completedList, pendingList);
       const tf = sumSummaryRows(fieldRows);
@@ -1041,7 +1064,7 @@
       document.getElementById('c-tier').value = c ? c.tier : '';
       document.getElementById('c-caseNo').value = c ? c.caseNo : '';
       document.getElementById('c-reqCount').value = c ? (c.reqCount||0) : 0;
-      ['gdv1','gdv2','gdv3','tl1','tl2','tl3','received','deadline','sampleRequestDate','sampleReplyDate','completed','content'].forEach(k => {
+      ['gdv1','gdv2','gdv3','tl1','tl2','tl3','received','deadline','sampleRequestDate','sampleReplyDate','completed','dossierNo','conclusionNo','content'].forEach(k => {
         document.getElementById('c-' + k).value = c ? (c[k]||'') : (k === 'received' ? new Date().toISOString().slice(0,10) : '');
       });
       ['ok','notOk','insufficient'].forEach(k => document.getElementById('c-' + k).value = c ? (c[k]||0) : 0);
@@ -1083,6 +1106,8 @@
         sampleRequestDate: document.getElementById('c-sampleRequestDate').value,
         sampleReplyDate: document.getElementById('c-sampleReplyDate').value,
         completed: document.getElementById('c-completed').value,
+        dossierNo: document.getElementById('c-dossierNo').value.trim(),
+        conclusionNo: document.getElementById('c-conclusionNo').value.trim(),
         ok: Number(document.getElementById('c-ok').value || 0),
         notOk: Number(document.getElementById('c-notOk').value || 0),
         insufficient: Number(document.getElementById('c-insufficient').value || 0),
@@ -1141,6 +1166,9 @@
       document.getElementById('cm-sampleRequestDate').value = c.sampleRequestDate || '';
       document.getElementById('cm-sampleReplyDate').value = c.sampleReplyDate || '';
       document.getElementById('cm-completed').value = c.completed || '';
+      const dcInit = getDossierConclusion(c);
+      document.getElementById('cm-dossierNo').value = dcInit.dossier;
+      document.getElementById('cm-conclusionNo').value = dcInit.conclusion;
       document.getElementById('cm-ok').value = c.ok || 0;
       document.getElementById('cm-notOk').value = c.notOk || 0;
       document.getElementById('cm-insufficient').value = c.insufficient || 0;
@@ -1206,7 +1234,7 @@
           'STT', 'Lĩnh vực', 'Loại hình', 'CQTC, số QĐTC, ngày', 'Cấp ĐTV thụ lý',
           'Số lượng yêu cầu', 'Số vụ giám định', 'Nội dung vụ việc',
           'Ngày tiếp nhận', 'Thời hạn giám định', 'Ngày đề nghị mẫu', 'Ngày nhận mẫu bổ sung',
-          'Ngày hoàn thành', 'Số ngày xử lý', 'Khẳng định đúng', 'Khẳng định không đúng',
+          'Ngày hoàn thành', 'Số hồ sơ lập', 'Số kết luận', 'Số ngày xử lý', 'Khẳng định đúng', 'Khẳng định không đúng',
           'Không đủ cơ sở', 'Mức độ cảnh báo'
         ];
         const toRow = c => csvRow([
@@ -1214,7 +1242,7 @@
           calcReqTotal(c), c.caseNo, c.content,
           fmtDate(c.received), c.deadline ? fmtDate(c.deadline) : 'Không',
           fmtDate(c.sampleRequestDate), fmtDate(c.sampleReplyDate),
-          fmtDate(c.completed), calcDays(c), c.ok || 0, c.notOk || 0, c.insufficient || 0, calcAlert(c)
+          fmtDate(c.completed), getDossierConclusion(c).dossier, getDossierConclusion(c).conclusion, calcDays(c), c.ok || 0, c.notOk || 0, c.insufficient || 0, calcAlert(c)
         ]);
 
         const lines = [];
@@ -1282,7 +1310,7 @@
 
   <script>
   (function () {
-    const API_URL = 'https://script.google.com/macros/s/AKfycbx4oFX9Ds8t8s8h_OuUsj7hdPlamaZU8p3Iq9VlIbiXhf1btDSVkLakeAJzqaMAhisg/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwz9CJq2lEEwSq8td2_8PzbF36CZ7uZ648bR4xEa_TeUm62paCZc8pPbeTYwa3iLLR6/exec';
     let authCreds = { username: '', pass: '' };
 
     window.setApiAuth = function (username, pass) {
@@ -1484,6 +1512,8 @@
         sampleRequestDate: document.getElementById('cm-sampleRequestDate').value,
         sampleReplyDate: document.getElementById('cm-sampleReplyDate').value,
         completed: document.getElementById('cm-completed').value,
+        dossierNo: document.getElementById('cm-dossierNo').value.trim(),
+        conclusionNo: document.getElementById('cm-conclusionNo').value.trim(),
         ok: Number(document.getElementById('cm-ok').value || 0),
         notOk: Number(document.getElementById('cm-notOk').value || 0),
         insufficient: Number(document.getElementById('cm-insufficient').value || 0)
@@ -1498,7 +1528,8 @@
       // Đồng bộ nền (không chặn UI)
       (async () => {
         try {
-          await window.api('updateComplete', patch);
+          const dcPatch = getDossierConclusion(patch);
+          await window.api('updateComplete', { ...patch, dossierNo: dcPatch.dossier, conclusionNo: dcPatch.conclusion, dossierConclusionNo: (dcPatch.dossier || dcPatch.conclusion) ? `${dcPatch.dossier}\n${dcPatch.conclusion}` : '' });
           clearPendingUpdate(id);
           await window.refreshFromSheet();
           renderAll();
@@ -1520,7 +1551,8 @@
     };
 
     window.syncUpsertCase = async function syncUpsertCase(caseObj) {
-      await window.api('upsertCase', caseObj);
+      const dcSync = getDossierConclusion(caseObj);
+      await window.api('upsertCase', { ...caseObj, dossierNo: dcSync.dossier, conclusionNo: dcSync.conclusion, dossierConclusionNo: (dcSync.dossier || dcSync.conclusion) ? `${dcSync.dossier}\n${dcSync.conclusion}` : '' });
       await window.refreshFromSheet();
       renderAll();
     };
