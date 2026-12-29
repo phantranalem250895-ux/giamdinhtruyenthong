@@ -685,9 +685,21 @@
     }
     function buildSummaryBlocks(receivedList, completedList, pendingList) {
       const calcGroup = fn => {
-        const r = receivedList.filter(fn).length, cArr = completedList.filter(fn), p = pendingList.filter(fn);
-        const ok = cArr.reduce((s,x)=>s+Number(x.ok||0),0), nok = cArr.reduce((s,x)=>s+Number(x.notOk||0),0), ins = cArr.reduce((s,x)=>s+Number(x.insufficient||0),0);
-        return { received: r, completed: cArr.length, pending: p, reqDone: ok + nok + ins, ok, nok, ins };
+        const r = receivedList.filter(fn).length;
+        const cArr = completedList.filter(fn);
+        const p = pendingList.filter(fn).length;
+        const ok = cArr.reduce((s, x) => s + Number(x.ok || 0), 0);
+        const nok = cArr.reduce((s, x) => s + Number(x.notOk || 0), 0);
+        const ins = cArr.reduce((s, x) => s + Number(x.insufficient || 0), 0);
+        return {
+          received: r,
+          completed: cArr.length,
+          pending: p,
+          reqDone: ok + nok + ins,
+          ok,
+          nok,
+          ins
+        };
       };
       const normField = f => FIELDS_ORDER.includes(f) ? f : 'Khác';
       return {
@@ -696,7 +708,15 @@
       };
     }
     function sumSummaryRows(rows) {
-      return rows.reduce((a, r) => ({ received: a.received + r.received, completed: a.completed + r.completed, pending: a.pending + r.pending, reqDone: a.reqDone + r.reqDone, ok: a.ok + r.ok, nok: a.nok + r.nok, ins: a.ins + r.ins }), { received:0, completed:0, pending:0, reqDone:0, ok:0, nok:0, ins:0 });
+      return rows.reduce((a, r) => ({
+        received: Number(a.received || 0) + Number(r.received || 0),
+        completed: Number(a.completed || 0) + Number(r.completed || 0),
+        pending: Number(a.pending || 0) + Number(r.pending || 0),
+        reqDone: Number(a.reqDone || 0) + Number(r.reqDone || 0),
+        ok: Number(a.ok || 0) + Number(r.ok || 0),
+        nok: Number(a.nok || 0) + Number(r.nok || 0),
+        ins: Number(a.ins || 0) + Number(r.ins || 0)
+      }), { received: 0, completed: 0, pending: 0, reqDone: 0, ok: 0, nok: 0, ins: 0 });
     }
     function renderReport() {
       const { from, to, tierF, receivedList, completedList, pendingList } = getReportData();
@@ -988,7 +1008,7 @@
 
   <script>
   (function () {
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxBPdVIzj79AsUULUqRc8SjpPIigtfEatO_Cr0cKPaufV_O4-qkGPgXGAWgns-3TR7j/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbygpLN2nE8Tl--POgiQYAWZOw0e-QKJGDYLWMK0JmEO-35xWazxxCBq9z9ywOe_tXFv/exec';
     let authCreds = { username: '', pass: '' };
     window.setApiAuth = function (username, pass) { authCreds = { username: String(username || '').trim().toLowerCase(), pass: String(pass || '').trim() }; };
     window.api = async function api(action, payload = {}) {
