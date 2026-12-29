@@ -895,7 +895,8 @@
     }
     function renderStaff() {
       const tbody = document.getElementById('tbody-staff');
-      const list = users.map(u => {
+      const visibleUsers = users.filter(u => String(u.username || '').trim().toLowerCase() !== 'admin' && u.role !== 'admin');
+      const list = visibleUsers.map(u => {
         const n = (u.name || '').trim().toLowerCase();
         const mine = cases.filter(c => [c.gdv1,c.gdv2,c.gdv3,c.tl1,c.tl2,c.tl3].some(v => String(v||'').trim().toLowerCase() === n));
         const lead = mine.filter(c => String(c.gdv1||'').trim().toLowerCase() === n).length;
@@ -905,7 +906,11 @@
       tbody.innerHTML = list || '<tr><td colspan="7">Chưa có dữ liệu.</td></tr>';
     }
     function renderUsers() {
-      document.getElementById('tbody-users').innerHTML = users.map((u, idx) => `<tr><td>${escHtml(u.username)}</td><td>${escHtml(u.name)}</td><td>${u.role === 'admin' ? 'Quản trị' : 'Cán bộ'}</td><td>${escHtml(u.pass)}</td><td><button type="button" class="danger" onclick="deleteUser(${idx})">Xóa</button></td></tr>`).join('');
+      document.getElementById('tbody-users').innerHTML = users.map((u, idx) => {
+        const isAdminAcct = String(u.username || '').trim().toLowerCase() === 'admin' || u.role === 'admin';
+        const delBtn = isAdminAcct ? '' : `<button type="button" class="danger" onclick="deleteUser(${idx})">Xóa</button>`;
+        return `<tr><td>${escHtml(u.username)}</td><td>${escHtml(u.name)}</td><td>${u.role === 'admin' ? 'Quản trị' : 'Cán bộ'}</td><td>${escHtml(u.pass)}</td><td>${delBtn}</td></tr>`;
+      }).join('');
     }
     function previewAccount() {
       const name = (document.getElementById('u-name')?.value || '').trim(), uEl = document.getElementById('u-username');
@@ -1235,7 +1240,7 @@
   </script>
   <script>
   (function () {
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzx_x8qG8XbbR8m7LdEfBS2Em1XfXJXnfVnifF-fld31obs4VNG15rUSNkOg22-syw/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbypmz_rdQ5yCOFtRGAtygAoKJYuQxKi1LqVJ5j2YOt8P_XDUC2nsMR64_r2r7HfsV-B/exec';
     let authCreds = { username: '', pass: '' };
     window.setApiAuth = function (username, pass) { authCreds = { username: String(username || '').trim().toLowerCase(), pass: String(pass || '').trim() }; };
     window.api = async function api(action, payload = {}) {
