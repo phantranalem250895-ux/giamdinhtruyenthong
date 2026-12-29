@@ -57,13 +57,13 @@
     .explain-box.proposal { border-color: #5eead4; background: #f0fdfa; }
     .explain-title { font-size: 13px; font-weight: 800; color: #9a3412; margin-bottom: 8px; }
     .explain-box.proposal .explain-title { color: #0f766e; }
-    .explain-readonly { background: #fff; border: 1px dashed #fb923c; border-radius: 6px; padding: 8px 10px; font-size: 12.5px; color: #7c2d12; white-space: pre-wrap; margin-bottom: 8px; }
+    .explain-readonly { background: #fff; border: 1px dashed #fb923c; border-radius: 6px; padding: 8px 10px; font-size: 12.5px; color: #7c2d12; white-space: pre-wrap; margin-bottom: 6px; }
     .explain-box.proposal .explain-readonly { border-color: #2dd4bf; color: #115e59; }
-    .note-cell { text-align: left !important; min-width: 205px; max-width: 270px; white-space: normal !important; }
+    .note-cell { text-align: left !important; min-width: 215px; max-width: 280px; white-space: normal !important; }
     .note-card { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 3px solid #0f766e; border-radius: 6px; padding: 5px 7px; font-size: 11.5px; line-height: 1.35; white-space: pre-wrap; }
     .note-card.explain { border-left-color: #d97706; }
     .note-card.warn { background: #fff7ed; border-color: #fdba74; border-left-color: #c2410c; }
-    .note-meta { margin-top: 4px; font-size: 10.5px; color: #475569; font-weight: 600; }
+    .note-meta { margin-top: 3px; font-size: 10.5px; color: #475569; font-weight: 600; }
     .note-line-label { font-weight: 700; color: #0f172a; }
     .actions-cell { white-space: nowrap; }
     .actions-cell button { padding: 4px 7px; font-size: 11px; }
@@ -276,7 +276,21 @@
             <div><label>Từ khóa</label><input id="f-keyword" oninput="renderAll()" /></div>
             <div><label>Lĩnh vực</label><select id="f-field" onchange="renderAll()"><option value="">Tất cả</option><option>Tài liệu</option><option>Đường vân</option><option>Số khung số máy</option><option>Tài liệu (NTT)</option><option>Đường vân (NTT)</option><option>Khác</option></select></div>
             <div><label>Phân cấp ĐTV thụ lý</label><select id="f-tier" onchange="renderAll()"><option value="">Tất cả phân cấp</option><option value="xaphuong">Cấp xã / phường</option><option value="phong">Phòng nghiệp vụ (PC...)</option><option value="khac">Tòa án / VKS / Quân đội / Khác</option></select></div>
-            <div><label>Mức độ cảnh báo (≤ 5 ngày)</label><select id="f-alert" onchange="renderAll()"><option value="">Tất cả</option><option value="Hoàn thành">Hoàn thành</option><option value="Cảnh báo">Cảnh báo</option><option value="Chưa hoàn thành">Chưa hoàn thành</option><option value="Có yêu cầu giải trình">Có yêu cầu giải trình</option><option value="Cần giải trình">Cần giải trình (chưa trả lời)</option><option value="Đã giải trình">Đã giải trình</option><option value="Có đề xuất">Có đề xuất</option></select></div>
+            <div>
+              <label>Mức độ cảnh báo (≤ 5 ngày)</label>
+              <select id="f-alert" onchange="renderAll()">
+                <option value="">Tất cả</option>
+                <option value="Hoàn thành">Hoàn thành</option>
+                <option value="Cảnh báo">Cảnh báo</option>
+                <option value="Chưa hoàn thành">Chưa hoàn thành</option>
+                <option value="Có yêu cầu giải trình">Có yêu cầu giải trình</option>
+                <option value="Cần giải trình">Cần giải trình (chưa trả lời)</option>
+                <option value="Đã giải trình">Đã giải trình</option>
+                <option value="Có đề xuất">Có đề xuất</option>
+                <option class="admin-only" value="Có đề xuất (chưa xử lý)">Có đề xuất (chưa xử lý)</option>
+                <option class="admin-only" value="Có đề xuất (đã xử lý)">Có đề xuất (đã xử lý)</option>
+              </select>
+            </div>
             <div class="admin-only"><label>Cán bộ tham gia</label><select id="f-staff" onchange="renderAll()"><option value="">Tất cả cán bộ</option></select></div>
             <div><label>Từ STT</label><input type="number" id="f-from-stt" min="1" oninput="renderAll()" /></div>
           </div>
@@ -479,26 +493,28 @@
 
         <div id="cm-explain-section" class="explain-box" style="display:none;">
           <div class="explain-title">⚠ Giải trình vụ việc</div>
-          <div id="cm-explain-admin-wrap" style="display:none;margin-bottom:8px;">
+          <div id="cm-explain-admin-wrap" style="display:none;margin-bottom:6px;">
             <label for="cm-explain-request" style="color:#9a3412;">Yêu cầu giải trình (Chỉ huy nhập nội dung yêu cầu)</label>
             <textarea id="cm-explain-request" placeholder="Nhập yêu cầu giải trình..."></textarea>
           </div>
           <div id="cm-explain-request-view" class="explain-readonly"></div>
+          <div id="cm-explain-req-actor" class="note-meta" style="margin-bottom:8px;"></div>
           <label for="cm-explain-reply" style="color:#9a3412;">Ý kiến giải trình của bạn</label>
           <textarea id="cm-explain-reply" placeholder="Nhập nội dung giải trình bổ sung..."></textarea>
-          <div id="cm-explain-actor-view" class="note-meta"></div>
+          <div id="cm-explain-reply-actor" class="note-meta"></div>
         </div>
 
         <div id="cm-proposal-section" class="explain-box proposal">
           <div class="explain-title">💡 Đề xuất &amp; trao đổi xử lý</div>
-          <div id="cm-proposal-admin-wrap" style="display:none;margin-bottom:8px;">
+          <label for="cm-proposal-reply" style="color:#0f766e;">Ý kiến đề xuất / phản hồi</label>
+          <textarea id="cm-proposal-reply" placeholder="Nhập đề xuất, hướng xử lý của bạn..."></textarea>
+          <div id="cm-proposal-reply-actor" class="note-meta" style="margin-bottom:8px;"></div>
+          <div id="cm-proposal-admin-wrap" style="display:none;margin-top:4px;">
             <label for="cm-proposal-request" style="color:#0f766e;">Nội dung đề xuất / chỉ đạo (Chỉ huy)</label>
             <textarea id="cm-proposal-request" placeholder="Nhập đề xuất hoặc chỉ đạo xử lý..."></textarea>
           </div>
           <div id="cm-proposal-request-view" class="explain-readonly" style="display:none;"></div>
-          <label for="cm-proposal-reply" style="color:#0f766e;">Ý kiến đề xuất / phản hồi</label>
-          <textarea id="cm-proposal-reply" placeholder="Nhập đề xuất, hướng xử lý của bạn..."></textarea>
-          <div id="cm-proposal-actor-view" class="note-meta"></div>
+          <div id="cm-proposal-req-actor" class="note-meta"></div>
         </div>
 
         <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px;">
@@ -585,6 +601,20 @@
       const mi = String(now.getMinutes()).padStart(2, '0');
       return `${currentUser.name || currentUser.username} (${isAdmin ? 'Chỉ huy' : 'CB'}) • ${dd}/${mm} ${hh}:${mi}`;
     }
+    function parseActorPair(raw, fallback) {
+      const s = String(raw || '').trim();
+      if (s.includes('||')) {
+        const [a, b] = s.split('||');
+        return { first: (a || '').trim(), second: (b || '').trim() };
+      }
+      const fb = String(fallback || '').trim();
+      return { first: s || fb, second: s || fb };
+    }
+    function packActorPair(first, second) {
+      const a = String(first || '').trim();
+      const b = String(second || '').trim();
+      return (a || b) ? `${a}||${b}` : '';
+    }
     function ensureStaffAccountsFromCases(caseList) {
       const added = [];
       (caseList || []).forEach(c => {
@@ -626,22 +656,32 @@
       const m = f.match(/^(.+?)\s*\(NTT\)$/i);
       return m ? `${escHtml(m[1].trim())}<br>(NTT)` : escHtml(f);
     }
-    function renderNoteCell(reqText, replyText, actorText, mode) {
+    function renderNoteCell(reqText, replyText, actorText, mode, reqActorOverride, replyActorOverride) {
       const req = String(reqText || '').trim();
       const rep = String(replyText || '').trim();
       if (!req && !rep) return '<span class="muted">—</span>';
+      const pair = parseActorPair(actorText, '');
+      const reqActor = String(reqActorOverride ?? pair.first ?? '').trim();
+      const repActor = String(replyActorOverride ?? pair.second ?? '').trim();
       const needAction = (mode === 'explain') ? (!!req && !rep) : false;
-      const parts = [];
+      const lines = [];
       if (mode === 'proposal') {
-        if (rep) parts.push(`<span class="note-line-label">Ý kiến (CB):</span> ${escHtml(rep)}`);
-        if (req) parts.push(`<span class="note-line-label">Chỉ đạo/ĐX (CH):</span> ${escHtml(req)}`);
+        if (rep) {
+          lines.push(`<span class="note-line-label">Ý kiến (CB):</span> ${escHtml(rep)}${repActor ? `<div class="note-meta">✍ ${escHtml(repActor)}</div>` : ''}`);
+        }
+        if (req) {
+          lines.push(`<span class="note-line-label">Chỉ đạo/ĐX (CH):</span> ${escHtml(req)}${reqActor ? `<div class="note-meta">✍ ${escHtml(reqActor)}</div>` : ''}`);
+        }
       } else {
-        if (req) parts.push(`<span class="note-line-label">Yêu cầu:</span> ${escHtml(req)}`);
-        if (rep) parts.push(`<span class="note-line-label">Giải trình:</span> ${escHtml(rep)}`);
+        if (req) {
+          lines.push(`<span class="note-line-label">Yêu cầu:</span> ${escHtml(req)}${reqActor ? `<div class="note-meta">✍ ${escHtml(reqActor)}</div>` : ''}`);
+        }
+        if (rep) {
+          lines.push(`<span class="note-line-label">Giải trình:</span> ${escHtml(rep)}${repActor ? `<div class="note-meta">✍ ${escHtml(repActor)}</div>` : ''}`);
+        }
       }
-      const actorHtml = actorText ? `<div class="note-meta">✍ ${escHtml(actorText)}</div>` : '';
       const cardClass = needAction ? 'note-card explain warn' : (mode === 'explain' ? 'note-card explain' : 'note-card');
-      return `<div class="${cardClass}">${parts.join('<br>')}${actorHtml}</div>`;
+      return `<div class="${cardClass}">${lines.join('<div style="margin-top:4px;"></div>')}</div>`;
     }
     function parseDate(s) { if (!s) return null; const d = new Date(s + 'T00:00:00'); return isNaN(d.getTime()) ? null : d; }
     function fmtDate(s) { if (!s) return ''; const p = String(s).split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : s; }
@@ -674,7 +714,14 @@
       const isAdmin = currentUser.role === 'admin';
       document.getElementById('user-badge').textContent = `${currentUser.name} (${isAdmin ? 'Quản trị' : 'Cán bộ'})`;
       document.getElementById('header-sub').textContent = 'Phòng Kỹ thuật hình sự - Quản lý & Báo cáo giám định truyền thống';
-      document.querySelectorAll('.admin-only').forEach(el => { el.style.display = isAdmin ? '' : 'none'; });
+      document.querySelectorAll('.admin-only').forEach(el => {
+        if (el.tagName === 'OPTION') el.hidden = !isAdmin;
+        else el.style.display = isAdmin ? '' : 'none';
+      });
+      const alertSel = document.getElementById('f-alert');
+      if (alertSel && !isAdmin && (alertSel.value === 'Có đề xuất (chưa xử lý)' || alertSel.value === 'Có đề xuất (đã xử lý)')) {
+        alertSel.value = '';
+      }
     }
     function handleLogin(e) {
       if (e && e.preventDefault) e.preventDefault();
@@ -707,23 +754,28 @@
       const alertF = document.getElementById('f-alert').value;
       const staffF = (document.getElementById('f-staff')?.value || '').trim().toLowerCase();
       const fromStt = Number(document.getElementById('f-from-stt').value || 0);
+      const isAdmin = currentUser && currentUser.role === 'admin';
       return getVisibleCases().filter(c => {
         if (field && c.field !== field) return false;
         if (tier && detectTier(c.tier) !== tier) return false;
         if (alertF) {
           const hasReq = !!String(c.explainRequest || '').trim();
           const hasReply = !!String(c.explainReply || '').trim();
-          const hasProp = !!String(c.proposalRequest || '').trim() || !!String(c.proposalReply || '').trim();
+          const propReq = !!String(c.proposalRequest || '').trim();
+          const propReply = !!String(c.proposalReply || '').trim();
+          const hasProp = propReq || propReply;
           if (alertF === 'Có yêu cầu giải trình') { if (!hasReq) return false; }
           else if (alertF === 'Cần giải trình') { if (!(hasReq && !hasReply)) return false; }
           else if (alertF === 'Đã giải trình') { if (!(hasReq && hasReply)) return false; }
           else if (alertF === 'Có đề xuất') { if (!hasProp) return false; }
+          else if (alertF === 'Có đề xuất (chưa xử lý)') { if (!isAdmin || !(propReply && !propReq)) return false; }
+          else if (alertF === 'Có đề xuất (đã xử lý)') { if (!isAdmin || !(propReply && propReq)) return false; }
           else if (calcAlert(c) !== alertF) return false;
         }
         if (fromStt && Number(c.stt || 0) < fromStt) return false;
         if (staffF && ![c.gdv1,c.gdv2,c.gdv3,c.tl1,c.tl2,c.tl3].some(v => String(v || '').trim().toLowerCase() === staffF)) return false;
         if (kw) {
-          const hay = [c.stt, c.field, c.subtype, c.cqtc, c.tier, c.caseNo, c.content, c.gdv1, c.tl1, c.explainRequest, c.explainReply, c.proposalRequest, c.proposalReply, c.explainActor, c.proposalActor].join(' ').toLowerCase();
+          const hay = [c.stt, c.field, c.subtype, c.cqtc, c.tier, c.caseNo, c.content, c.gdv1, c.tl1, c.explainRequest, c.explainReply, c.proposalRequest, c.proposalReply, c.explainActor, c.proposalActor, c.explainReqActor, c.explainReplyActor, c.proposalReqActor, c.proposalReplyActor].join(' ').toLowerCase();
           if (!hay.includes(kw)) return false;
         }
         return true;
@@ -777,8 +829,8 @@
           <td>${fmtDate(c.sampleRequestDate)}</td><td>${fmtDate(c.sampleReplyDate)}</td><td>${fmtDate(c.completed)}</td><td>${formatDossierConclusionHtml(c)}</td>
           <td>${calcDays(c)}</td><td>${c.ok||0}</td><td>${c.notOk||0}</td><td>${c.insufficient||0}</td>
           <td><span class="badge ${bc}">${al}</span>${explainBadge}${proposalBadge}</td>
-          <td class="note-cell">${renderNoteCell(c.explainRequest, c.explainReply, c.explainActor, 'explain')}</td>
-          <td class="note-cell">${renderNoteCell(c.proposalRequest, c.proposalReply, c.proposalActor, 'proposal')}</td>
+          <td class="note-cell">${renderNoteCell(c.explainRequest, c.explainReply, c.explainActor, 'explain', c.explainReqActor, c.explainReplyActor)}</td>
+          <td class="note-cell">${renderNoteCell(c.proposalRequest, c.proposalReply, c.proposalActor, 'proposal', c.proposalReqActor, c.proposalReplyActor)}</td>
           <td class="actions-cell no-print">
             <button type="button" class="btn-light" onclick="openCompleteModal('${c.id}')">Cập nhật</button>
             ${isAdmin ? `<button type="button" class="btn-dark" onclick="openForm('${c.id}')">Sửa</button> <button type="button" class="danger" onclick="deleteCase('${c.id}')">Xóa</button>` : ''}
@@ -938,8 +990,15 @@
       const prev = cases.find(x => x.id === id) || {};
       const nextExplainReq = (document.getElementById('c-explainRequest')?.value || '').trim();
       const nextProposalReq = (document.getElementById('c-proposalRequest')?.value || '').trim();
-      const explainChanged = nextExplainReq !== String(prev.explainRequest || '').trim();
-      const proposalChanged = nextProposalReq !== String(prev.proposalRequest || '').trim();
+      const nowStamp = makeActorLabel();
+      const exReqChanged = nextExplainReq !== String(prev.explainRequest || '').trim();
+      const prReqChanged = nextProposalReq !== String(prev.proposalRequest || '').trim();
+      const exPairOld = parseActorPair(prev.explainActor, '');
+      const prPairOld = parseActorPair(prev.proposalActor, '');
+      const nextExReqActor = exReqChanged ? nowStamp : String(prev.explainReqActor || exPairOld.first || '').trim();
+      const nextExRepActor = String(prev.explainReplyActor || exPairOld.second || '').trim();
+      const nextPrReqActor = prReqChanged ? nowStamp : String(prev.proposalReqActor || prPairOld.first || '').trim();
+      const nextPrRepActor = String(prev.proposalReplyActor || prPairOld.second || '').trim();
       const obj = {
         id, stt: Number(document.getElementById('c-stt').value), field: document.getElementById('c-field').value,
         subtype: document.getElementById('c-subtype').value.trim(), cqtc: document.getElementById('c-cqtc').value.trim(),
@@ -957,8 +1016,12 @@
         explainReply: String(prev.explainReply || '').trim(),
         proposalRequest: nextProposalReq,
         proposalReply: String(prev.proposalReply || '').trim(),
-        explainActor: explainChanged ? makeActorLabel() : String(prev.explainActor || '').trim(),
-        proposalActor: proposalChanged ? makeActorLabel() : String(prev.proposalActor || '').trim()
+        explainReqActor: nextExReqActor,
+        explainReplyActor: nextExRepActor,
+        proposalReqActor: nextPrReqActor,
+        proposalReplyActor: nextPrRepActor,
+        explainActor: packActorPair(nextExReqActor, nextExRepActor),
+        proposalActor: packActorPair(nextPrReqActor, nextPrRepActor)
       };
       const idx = cases.findIndex(x => x.id === id); if (idx >= 0) cases[idx] = obj; else cases.push(obj);
       const createdAccs = ensureStaffAccountsFromCases([obj]);
@@ -991,8 +1054,12 @@
       const exReqInput = document.getElementById('cm-explain-request');
       const exView = document.getElementById('cm-explain-request-view');
       const exReply = document.getElementById('cm-explain-reply');
-      const exActor = document.getElementById('cm-explain-actor-view');
+      const exReqActorEl = document.getElementById('cm-explain-req-actor');
+      const exRepActorEl = document.getElementById('cm-explain-reply-actor');
       const reqText = String(c.explainRequest || '').trim();
+      const exPair = parseActorPair(c.explainActor, '');
+      const exReqActor = String(c.explainReqActor || exPair.first || '').trim();
+      const exRepActor = String(c.explainReplyActor || exPair.second || '').trim();
       if (reqText || isAdmin) {
         exSec.style.display = 'block';
         exAdminWrap.style.display = isAdmin ? 'block' : 'none';
@@ -1000,23 +1067,29 @@
         exView.style.display = (!isAdmin && reqText) ? 'block' : 'none';
         exView.textContent = reqText;
         exReply.value = String(c.explainReply || '').trim();
-        exActor.textContent = c.explainActor ? `✍ Cập nhật giải trình gần nhất: ${c.explainActor}` : '';
+        exReqActorEl.textContent = exReqActor ? `✍ Yêu cầu gần nhất: ${exReqActor}` : '';
+        exRepActorEl.textContent = exRepActor ? `✍ Giải trình gần nhất: ${exRepActor}` : '';
       } else {
-        exSec.style.display = 'none'; exView.textContent = ''; exReply.value = ''; exActor.textContent = '';
+        exSec.style.display = 'none'; exView.textContent = ''; exReply.value = ''; exReqActorEl.textContent = ''; exRepActorEl.textContent = '';
       }
 
       const prAdminWrap = document.getElementById('cm-proposal-admin-wrap');
       const prReqInput = document.getElementById('cm-proposal-request');
       const prView = document.getElementById('cm-proposal-request-view');
       const prReply = document.getElementById('cm-proposal-reply');
-      const prActor = document.getElementById('cm-proposal-actor-view');
+      const prReqActorEl = document.getElementById('cm-proposal-req-actor');
+      const prRepActorEl = document.getElementById('cm-proposal-reply-actor');
       const prReqText = String(c.proposalRequest || '').trim();
+      const prPair = parseActorPair(c.proposalActor, '');
+      const prReqActor = String(c.proposalReqActor || prPair.first || '').trim();
+      const prRepActor = String(c.proposalReplyActor || prPair.second || '').trim();
       prAdminWrap.style.display = isAdmin ? 'block' : 'none';
       prReqInput.value = prReqText;
       prView.style.display = (!isAdmin && prReqText) ? 'block' : 'none';
       prView.textContent = prReqText;
       prReply.value = String(c.proposalReply || '').trim();
-      prActor.textContent = c.proposalActor ? `✍ Cập nhật đề xuất gần nhất: ${c.proposalActor}` : '';
+      prReqActorEl.textContent = prReqActor ? `✍ Chỉ đạo gần nhất: ${prReqActor}` : '';
+      prRepActorEl.textContent = prRepActor ? `✍ Đề xuất gần nhất: ${prRepActor}` : '';
 
       document.getElementById('complete-modal').classList.add('open');
     }
@@ -1033,14 +1106,23 @@
       const nextExplainReply = (nextExplainReq || String(c.explainReply || '').trim()) ? (document.getElementById('cm-explain-reply')?.value || '').trim() : '';
       const nextProposalReq = isAdmin ? (document.getElementById('cm-proposal-request')?.value || '').trim() : String(c.proposalRequest || '').trim();
       const nextProposalReply = (document.getElementById('cm-proposal-reply')?.value || '').trim();
-      const explainChanged = (nextExplainReq !== String(c.explainRequest || '').trim()) || (nextExplainReply !== String(c.explainReply || '').trim());
-      const proposalChanged = (nextProposalReq !== String(c.proposalRequest || '').trim()) || (nextProposalReply !== String(c.proposalReply || '').trim());
+      const nowStamp = makeActorLabel();
+      const exReqChanged = nextExplainReq !== String(c.explainRequest || '').trim();
+      const exRepChanged = nextExplainReply !== String(c.explainReply || '').trim();
+      const prReqChanged = nextProposalReq !== String(c.proposalRequest || '').trim();
+      const prRepChanged = nextProposalReply !== String(c.proposalReply || '').trim();
+      const exPairOld = parseActorPair(c.explainActor, '');
+      const prPairOld = parseActorPair(c.proposalActor, '');
       c.explainRequest = nextExplainReq;
       c.explainReply = nextExplainReply;
       c.proposalRequest = nextProposalReq;
       c.proposalReply = nextProposalReply;
-      if (explainChanged) c.explainActor = makeActorLabel();
-      if (proposalChanged) c.proposalActor = makeActorLabel();
+      c.explainReqActor = exReqChanged ? nowStamp : String(c.explainReqActor || exPairOld.first || '').trim();
+      c.explainReplyActor = exRepChanged ? nowStamp : String(c.explainReplyActor || exPairOld.second || '').trim();
+      c.proposalReqActor = prReqChanged ? nowStamp : String(c.proposalReqActor || prPairOld.first || '').trim();
+      c.proposalReplyActor = prRepChanged ? nowStamp : String(c.proposalReplyActor || prPairOld.second || '').trim();
+      c.explainActor = packActorPair(c.explainReqActor, c.explainReplyActor);
+      c.proposalActor = packActorPair(c.proposalReqActor, c.proposalReplyActor);
       saveAll(); closeCompleteModal(); renderAll();
     }
     function downloadBlob(blob, filename) {
@@ -1164,7 +1246,7 @@
 
   <script>
   (function () {
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwQl2eT2RzMu1cR9Pxc2oqdEP3B5P7qBTjMd3QqS_b_ciItJbvmMXEKNugW9M7cr6Bo/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxjk_KWQOtBtrL180X-_SIwCRlmm8aGD0FOJjvSVtx2IguLkrEouraUfD18oJ7egDcL/exec';
     let authCreds = { username: '', pass: '' };
     window.setApiAuth = function (username, pass) { authCreds = { username: String(username || '').trim().toLowerCase(), pass: String(pass || '').trim() }; };
     window.api = async function api(action, payload = {}) {
@@ -1179,24 +1261,34 @@
       let pendingMap = {}; try { pendingMap = JSON.parse(localStorage.getItem('kths_pending_updates_v1') || '{}') || {}; } catch {}
       const localNoteMap = {};
       (cases || []).forEach(lc => {
-        if (lc && (lc.explainRequest || lc.explainReply || lc.proposalRequest || lc.proposalReply || lc.explainActor || lc.proposalActor)) {
+        if (lc && (lc.explainRequest || lc.explainReply || lc.proposalRequest || lc.proposalReply || lc.explainActor || lc.proposalActor || lc.explainReqActor || lc.explainReplyActor || lc.proposalReqActor || lc.proposalReplyActor)) {
           localNoteMap[lc.id] = {
             explainRequest: lc.explainRequest || '', explainReply: lc.explainReply || '',
             proposalRequest: lc.proposalRequest || '', proposalReply: lc.proposalReply || '',
-            explainActor: lc.explainActor || '', proposalActor: lc.proposalActor || ''
+            explainActor: lc.explainActor || '', proposalActor: lc.proposalActor || '',
+            explainReqActor: lc.explainReqActor || '', explainReplyActor: lc.explainReplyActor || '',
+            proposalReqActor: lc.proposalReqActor || '', proposalReplyActor: lc.proposalReplyActor || ''
           };
         }
       });
       cases = serverCases.map(sc => {
         const ex = localNoteMap[sc.id] || {};
+        const exActor = String(sc.explainActor ?? '').trim() || ex.explainActor || '';
+        const prActor = String(sc.proposalActor ?? '').trim() || ex.proposalActor || '';
+        const exPair = parseActorPair(exActor, '');
+        const prPair = parseActorPair(prActor, '');
         const base = {
           ...sc,
           explainRequest: String(sc.explainRequest ?? '').trim() || ex.explainRequest || '',
           explainReply: String(sc.explainReply ?? '').trim() || ex.explainReply || '',
           proposalRequest: String(sc.proposalRequest ?? '').trim() || ex.proposalRequest || '',
           proposalReply: String(sc.proposalReply ?? '').trim() || ex.proposalReply || '',
-          explainActor: String(sc.explainActor ?? '').trim() || ex.explainActor || '',
-          proposalActor: String(sc.proposalActor ?? '').trim() || ex.proposalActor || ''
+          explainActor: exActor,
+          proposalActor: prActor,
+          explainReqActor: ex.explainReqActor || exPair.first || '',
+          explainReplyActor: ex.explainReplyActor || exPair.second || '',
+          proposalReqActor: ex.proposalReqActor || prPair.first || '',
+          proposalReplyActor: ex.proposalReplyActor || prPair.second || ''
         };
         const p = pendingMap[sc.id];
         return p ? { ...base, ...p } : base;
@@ -1250,8 +1342,19 @@
       const nextExplainReply = (nextExplainReq || String(c.explainReply || '').trim()) ? (document.getElementById('cm-explain-reply')?.value || '').trim() : '';
       const nextProposalReq = isAdmin ? (document.getElementById('cm-proposal-request')?.value || '').trim() : String(c.proposalRequest || '').trim();
       const nextProposalReply = (document.getElementById('cm-proposal-reply')?.value || '').trim();
-      const explainChanged = (nextExplainReq !== String(c.explainRequest || '').trim()) || (nextExplainReply !== String(c.explainReply || '').trim());
-      const proposalChanged = (nextProposalReq !== String(c.proposalRequest || '').trim()) || (nextProposalReply !== String(c.proposalReply || '').trim());
+      const nowStamp = makeActorLabel();
+      const exReqChanged = nextExplainReq !== String(c.explainRequest || '').trim();
+      const exRepChanged = nextExplainReply !== String(c.explainReply || '').trim();
+      const prReqChanged = nextProposalReq !== String(c.proposalRequest || '').trim();
+      const prRepChanged = nextProposalReply !== String(c.proposalReply || '').trim();
+      const exPairOld = parseActorPair(c.explainActor, '');
+      const prPairOld = parseActorPair(c.proposalActor, '');
+      const nextExReqActor = exReqChanged ? nowStamp : String(c.explainReqActor || exPairOld.first || '').trim();
+      const nextExRepActor = exRepChanged ? nowStamp : String(c.explainReplyActor || exPairOld.second || '').trim();
+      const nextPrReqActor = prReqChanged ? nowStamp : String(c.proposalReqActor || prPairOld.first || '').trim();
+      const nextPrRepActor = prRepChanged ? nowStamp : String(c.proposalReplyActor || prPairOld.second || '').trim();
+      const packedExplainActor = packActorPair(nextExReqActor, nextExRepActor);
+      const packedProposalActor = packActorPair(nextPrReqActor, nextPrRepActor);
 
       const patch = {
         id,
@@ -1268,8 +1371,12 @@
         explainReply: nextExplainReply,
         proposalRequest: nextProposalReq,
         proposalReply: nextProposalReply,
-        explainActor: explainChanged ? makeActorLabel() : String(c.explainActor || '').trim(),
-        proposalActor: proposalChanged ? makeActorLabel() : String(c.proposalActor || '').trim()
+        explainReqActor: nextExReqActor,
+        explainReplyActor: nextExRepActor,
+        proposalReqActor: nextPrReqActor,
+        proposalReplyActor: nextPrRepActor,
+        explainActor: packedExplainActor,
+        proposalActor: packedProposalActor
       };
       Object.assign(c, patch); saveAll(); closeCompleteModal(); renderAll();
       try {
