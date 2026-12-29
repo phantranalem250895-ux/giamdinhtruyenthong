@@ -132,12 +132,76 @@
       body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
       .container { max-width: none !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
       #app { background: #fff !important; padding: 0 !important; min-height: auto !important; }
-      #app .card, .report-sheet { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 0 10px 0 !important; width: 100% !important; }
+      #app .card, .report-sheet { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 0 8px 0 !important; width: 100% !important; }
       .table-wrap { max-height: none !important; overflow: visible !important; border: none !important; width: 100% !important; }
-      #app table, #app .report-table { width: 100% !important; min-width: 0 !important; table-layout: fixed !important; border-collapse: collapse !important; }
-      #app thead th, #app th { position: static !important; white-space: normal !important; word-break: break-word !important; overflow-wrap: break-word !important; font-size: 6.2pt !important; line-height: 1.15 !important; padding: 3px 2px !important; background: #e2e8f0 !important; color: #000 !important; border: 0.6pt solid #475569 !important; }
-      #app tbody td, #app td { white-space: normal !important; word-break: break-word !important; overflow-wrap: break-word !important; font-size: 6.2pt !important; line-height: 1.15 !important; padding: 3px 2px !important; border: 0.6pt solid #475569 !important; color: #000 !important; background: #fff !important; }
-      @page { size: A4 landscape; margin: 5mm; }
+
+      #app table, #app .report-table {
+        width: 100% !important;
+        min-width: 0 !important;
+        table-layout: fixed !important;
+        border-collapse: collapse !important;
+      }
+
+      #app thead th, #app th,
+      #app tbody td, #app td {
+        position: static !important;
+        min-width: 0 !important;
+        width: auto !important;
+        white-space: normal !important;
+        word-break: normal !important;
+        overflow-wrap: break-word !important;
+        overflow: hidden !important;
+        font-size: 5.8pt !important;
+        line-height: 1.15 !important;
+        padding: 2.5px 2px !important;
+        box-sizing: border-box !important;
+      }
+
+      #app thead th, #app th {
+        background: #e2e8f0 !important;
+        color: #000 !important;
+        border: 0.6pt solid #475569 !important;
+        font-weight: 700 !important;
+      }
+
+      #app tbody td, #app td {
+        background: #fff !important;
+        color: #000 !important;
+        border: 0.6pt solid #475569 !important;
+      }
+
+      /* Khóa các cột ngày & số ngắn không bị bẻ gãy giữa chừng */
+      #app .report-table th:nth-child(1), #app .report-table td:nth-child(1) { width: 2.6%; white-space: nowrap !important; } /* STT */
+      #app .report-table th:nth-child(6), #app .report-table td:nth-child(6) { width: 3.4%; white-space: nowrap !important; } /* SL YC */
+      #app .report-table th:nth-child(15), #app .report-table td:nth-child(15), /* Ngày tiếp nhận */
+      #app .report-table th:nth-child(16), #app .report-table td:nth-child(16), /* Thời hạn */
+      #app .report-table th:nth-child(17), #app .report-table td:nth-child(17), /* Ngày ĐN mẫu */
+      #app .report-table th:nth-child(19), #app .report-table td:nth-child(19) { width: 5.6%; white-space: nowrap !important; } /* Ngày hoàn thành */
+
+      /* Thu gọn cột mẫu bổ sung khi in */
+      #app .report-table th.col-mau-bo-sung,
+      #app .report-table td:nth-child(18) {
+        width: 6.4% !important;
+        min-width: 0 !important;
+        white-space: normal !important;
+      }
+
+      /* Cột Số HS / Số KL & thống kê ở Phần II, III */
+      #app .report-table th:nth-child(20), #app .report-table td:nth-child(20) { width: 8.2%; white-space: normal !important; }
+      #app .report-table th:nth-child(21), #app .report-table td:nth-child(21) { width: 3.4%; white-space: nowrap !important; }
+      #app .report-table th:nth-child(22), #app .report-table td:nth-child(22),
+      #app .report-table th:nth-child(23), #app .report-table td:nth-child(23),
+      #app .report-table th:nth-child(24), #app .report-table td:nth-child(24) { width: 3.3%; white-space: nowrap !important; }
+
+      /* Cho phép nội dung dài xuống dòng đẹp */
+      #app .report-table td:nth-child(4), /* CQTC */
+      #app .report-table td:nth-child(8) { text-align: left !important; }
+
+      #app .report-table td:nth-child(20) > div { white-space: normal !important; word-break: break-word !important; }
+
+      .report-section-title { break-after: avoid; page-break-after: avoid; }
+      tr { break-inside: avoid; page-break-inside: avoid; }
+      @page { size: A4 landscape; margin: 4mm; }
     }
   </style>
 </head>
