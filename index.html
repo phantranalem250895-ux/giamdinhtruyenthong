@@ -72,7 +72,6 @@
     .report-table th { position: static; }
     .login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #14532d, #0f172a); padding: 16px; }
     .err-msg { color: #991b1b; background: #fee2e2; border: 1px solid #fecaca; padding: 8px 10px; border-radius: 6px; font-size: 12px; margin-bottom: 10px; display: none; word-break: break-word; }
-
     .login-screen.kths-theme{ background:linear-gradient(180deg,#e9efe6 0%,#dfe8dc 100%); padding:16px; }
     .kths-card{ width:100%; max-width:560px; background:#ffffff; border:3px solid #d4af37; border-radius:18px; overflow:hidden; box-shadow:0 16px 40px rgba(15,23,42,.18); }
     .kths-hero{ background:linear-gradient(180deg,#1f6f36 0%,#14532d 100%); padding:26px 22px 24px; text-align:center; color:#ffffff; border-bottom:4px solid #c9a227; }
@@ -93,7 +92,6 @@
     .kths-submit:hover{ filter:brightness(1.05); }
     .kths-footer{ margin-top:24px; padding-top:16px; border-top:1px solid #e5e7eb; text-align:center; font-size:14px; color:#4b5563; }
     @media (max-width:560px){ .kths-hero .kths-pill{padding:9px 14px !important;gap:8px !important;} .kths-hero .kths-unit-title{font-size:15px !important;} }
-
     #app{ min-height:100vh; background:linear-gradient(180deg,#e6f2ea 0%,#f2f7f4 45%,#eef3f8 100%) !important; padding-bottom:28px; }
     #app header{ background:linear-gradient(90deg,#0f3d22 0%,#166534 55%,#1b5e4b 100%) !important; border-bottom:3px solid #eab308 !important; box-shadow:0 6px 20px rgba(15,61,34,.18) !important; }
     #app .tab-btn.active{ background:linear-gradient(180deg,#166534 0%,#14532d 100%) !important; color:#fde047 !important; border-color:#eab308 !important; box-shadow:0 4px 12px rgba(20,83,45,.25) !important; }
@@ -112,7 +110,6 @@
     #app tbody tr:nth-child(even){ background:#f0fdf4 !important; }
     #app tbody tr:hover{ background:#fef9c3 !important; }
     #app tbody td:first-child, #app thead th:first-child{ font-weight:700 !important; color:#14532d !important; }
-
     .report-sheet{ background:#fff; padding:18px; border-radius:10px; }
     .report-header{ display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:16px; border-bottom:3px solid #14532d; padding-bottom:12px; margin-bottom:16px; }
     .report-brand{ display:flex; align-items:center; gap:10px; text-align:left; }
@@ -129,7 +126,6 @@
     .report-group-summary table td{ border:1px solid #cbd5e1 !important; text-align:center !important; vertical-align:middle !important; padding:6px 6px !important; }
     .report-group-summary table tr.total-row td, tr.total-row td{ background:#fef9c3 !important; font-weight:700 !important; color:#14532d !important; }
     .report-sign{ display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:24px; text-align:center; font-size:13px; }
-
     @media print {
       header, .tabs, .no-print, #login-screen, #tab-list, #tab-staff, #tab-users { display: none !important; }
       #tab-report { display: block !important; }
@@ -138,14 +134,12 @@
       #app { background: #fff !important; padding: 0 !important; min-height: auto !important; }
       #app .card, .report-sheet { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 0 8px 0 !important; width: 100% !important; }
       .table-wrap { max-height: none !important; overflow: visible !important; border: none !important; width: 100% !important; }
-
       #app table, #app .report-table {
         width: 100% !important;
         min-width: 0 !important;
         table-layout: fixed !important;
         border-collapse: collapse !important;
       }
-
       #app thead th, #app th,
       #app tbody td, #app td,
       #kths-report-sheet table, #kths-report-sheet th, #kths-report-sheet td,
@@ -165,38 +159,31 @@
         text-align: center !important;
         vertical-align: middle !important;
       }
-
       #app thead th, #app th {
         background: #e2e8f0 !important;
         color: #000 !important;
         border: 0.6pt solid #475569 !important;
         font-weight: 700 !important;
       }
-
       #app tbody td, #app td {
         background: #fff !important;
         color: #000 !important;
         border: 0.6pt solid #475569 !important;
       }
-
       #app .report-table th:nth-child(1), #app .report-table td:nth-child(1) { width: 2.6%; white-space: nowrap !important; }
       #app .report-table th:nth-child(6), #app .report-table td:nth-child(6) { width: 3.4%; white-space: nowrap !important; }
       #app .report-table th:nth-child(15), #app .report-table td:nth-child(15),
       #app .report-table th:nth-child(16), #app .report-table td:nth-child(16),
       #app .report-table th:nth-child(17), #app .report-table td:nth-child(17),
       #app .report-table th:nth-child(19), #app .report-table td:nth-child(19) { width: 5.6%; white-space: nowrap !important; }
-
       #app .report-table th.col-mau-bo-sung,
       #app .report-table td:nth-child(18) { width: 6.4% !important; min-width: 0 !important; white-space: normal !important; }
-
       #app .report-table th:nth-child(20), #app .report-table td:nth-child(20) { width: 8.2%; white-space: normal !important; }
       #app .report-table th:nth-child(21), #app .report-table td:nth-child(21) { width: 3.4%; white-space: nowrap !important; }
       #app .report-table th:nth-child(22), #app .report-table td:nth-child(22),
       #app .report-table th:nth-child(23), #app .report-table td:nth-child(23),
       #app .report-table th:nth-child(24), #app .report-table td:nth-child(24) { width: 3.3%; white-space: nowrap !important; }
-
       #app .report-table td:nth-child(20) > div { white-space: normal !important; word-break: break-word !important; }
-
       .report-section-title { break-after: avoid; page-break-after: avoid; }
       tr { break-inside: avoid; page-break-inside: avoid; }
       @page { size: A4 landscape; margin: 4mm; }
@@ -243,7 +230,6 @@
       </div>
     </div>
   </div>
-
   <div id="app" style="display:none;">
     <header>
       <div><h1>GIÁM ĐỊNH TRUYỀN THỐNG</h1><p id="header-sub"></p></div>
@@ -259,7 +245,6 @@
         <button type="button" onclick="logout()">Đăng xuất</button>
       </div>
     </header>
-
     <div class="container">
       <div class="tabs no-print">
         <button type="button" class="tab-btn active" data-tab="list" onclick="switchTab('list')">Danh sách vụ việc (24 cột)</button>
@@ -267,7 +252,6 @@
         <button type="button" class="tab-btn" data-tab="staff" onclick="switchTab('staff')">Theo dõi cán bộ thụ lý</button>
         <button type="button" class="tab-btn admin-only" data-tab="users" onclick="switchTab('users')">Quản lý tài khoản</button>
       </div>
-
       <section id="tab-list">
         <div class="grid-kpis" id="kpi-list"></div>
         <div class="card no-print">
@@ -315,7 +299,6 @@
           </div>
         </div>
       </section>
-
       <section id="tab-report" style="display:none;">
         <div class="card no-print">
           <h2>Thiết lập kỳ báo cáo &amp; cột mốc tiếp nối</h2>
@@ -338,9 +321,7 @@
             <button type="button" class="btn-light" onclick="printReport()">In báo cáo</button>
           </div>
         </div>
-
         <div class="grid-kpis no-print" id="kpi-report"></div>
-
         <div class="card report-sheet" id="kths-report-sheet">
           <div class="report-header">
             <div class="report-brand">
@@ -353,7 +334,6 @@
             </div>
             <div class="report-spacer" aria-hidden="true"></div>
           </div>
-
           <div class="report-section-title" id="report-title-received">Phần I. Tiếp nhận (0 vụ)</div>
           <div class="table-wrap" style="max-height:none;">
             <table class="report-table" style="min-width:1900px;">
@@ -361,7 +341,6 @@
               <tbody id="report-tbody-received"></tbody>
             </table>
           </div>
-
           <div class="report-section-title" id="report-title-completed">Phần II. Hoàn thành (0 vụ)</div>
           <div class="table-wrap" style="max-height:none;">
             <table class="report-table" style="min-width:2100px;">
@@ -369,7 +348,6 @@
               <tbody id="report-tbody-completed"></tbody>
             </table>
           </div>
-
           <div class="report-section-title" id="report-title-pending">Phần III. Đang giám định (0 vụ)</div>
           <div class="table-wrap" style="max-height:none;">
             <table class="report-table" style="min-width:2100px;">
@@ -377,7 +355,6 @@
               <tbody id="report-tbody-pending"></tbody>
             </table>
           </div>
-
           <div class="report-section-title">Phần IV. Bảng tổng hợp theo lĩnh vực</div>
           <div class="table-wrap" style="max-height:none;">
             <table class="report-table">
@@ -385,7 +362,6 @@
               <tbody id="report-tbody-domain-summary"></tbody>
             </table>
           </div>
-
           <div class="report-section-title">Phần V. Bảng tổng hợp phân nhóm theo điều tra viên</div>
           <div class="report-group-summary">
             <table class="report-table">
@@ -393,20 +369,16 @@
               <tbody id="tbody-report-tier"></tbody>
             </table>
           </div>
-
           <div class="report-sign">
             <div><strong>Người lập báo cáo</strong><br><em>(Ký, ghi rõ họ tên)</em></div>
             <div><strong>Xác nhận của lãnh đạo đơn vị</strong><br><em>(Ký tên, đóng dấu)</em></div>
           </div>
         </div>
-
         <div class="card no-print"><h2>Lịch sử cột mốc</h2><div id="milestone-list"></div></div>
       </section>
-
       <section id="tab-staff" style="display:none;">
         <div class="card"><h2>Thống kê theo đồng chí</h2><div class="table-wrap" style="max-height:65vh;"><table class="report-table"><thead><tr><th>Cán bộ</th><th>Tài khoản</th><th>Tổng vụ</th><th>Chủ trì</th><th>Phối hợp</th><th>Đã xong</th><th>Chưa xong</th></tr></thead><tbody id="tbody-staff"></tbody></table></div></div>
       </section>
-
       <section id="tab-users" style="display:none;">
         <div class="two-col">
           <div class="card">
@@ -427,7 +399,6 @@
       </section>
     </div>
   </div>
-
   <div class="modal-backdrop" id="modal">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><h2 id="modal-title" style="margin:0;color:var(--primary);">Thêm vụ việc</h2><button type="button" class="btn-light" onclick="closeModal()">Đóng</button></div>
@@ -471,7 +442,6 @@
       </form>
     </div>
   </div>
-
   <div class="modal-backdrop" id="complete-modal">
     <div class="modal sm">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h2 style="margin:0;color:var(--primary);">Cập nhật tình trạng hoàn thành</h2><button type="button" class="btn-light" onclick="closeCompleteModal()">Đóng</button></div>
@@ -490,7 +460,6 @@
           <div><label>KĐ không đúng</label><input type="number" id="cm-notOk" min="0" value="0" /></div>
           <div><label>Không đủ CS</label><input type="number" id="cm-insufficient" min="0" value="0" /></div>
         </div>
-
         <div id="cm-explain-section" class="explain-box" style="display:none;">
           <div class="explain-title">⚠ Giải trình vụ việc</div>
           <div id="cm-explain-admin-wrap" style="display:none;margin-bottom:6px;">
@@ -503,7 +472,6 @@
           <textarea id="cm-explain-reply" placeholder="Nhập nội dung giải trình bổ sung..."></textarea>
           <div id="cm-explain-reply-actor" class="note-meta"></div>
         </div>
-
         <div id="cm-proposal-section" class="explain-box proposal">
           <div class="explain-title">💡 Đề xuất &amp; trao đổi xử lý</div>
           <label for="cm-proposal-reply" style="color:#0f766e;">Ý kiến đề xuất / phản hồi</label>
@@ -516,7 +484,6 @@
           <div id="cm-proposal-request-view" class="explain-readonly" style="display:none;"></div>
           <div id="cm-proposal-req-actor" class="note-meta"></div>
         </div>
-
         <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px;">
           <button type="button" class="btn-light" onclick="closeCompleteModal()">Hủy</button>
           <button type="submit" id="btn-save-complete" class="btn-dark">Lưu cập nhật</button>
@@ -524,7 +491,6 @@
       </form>
     </div>
   </div>
-
   <div class="modal-backdrop" id="password-modal">
     <div class="modal sm">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -542,7 +508,6 @@
       </form>
     </div>
   </div>
-
   <script>
     const LS_CASES = 'kths_cases_v1';
     const LS_USERS = 'kths_users_v1';
@@ -558,9 +523,7 @@
       { id: 'c2', stt: 2, field: 'Đường vân', subtype: 'Dấu vân tay', cqtc: 'Phòng PC01, QĐTC số 12/QĐ, 05/12/2026', tier: 'Phòng PC01', reqCount: 3, caseNo: 'DV-02/2026', content: 'Truy nguyên dấu vân tay hiện trường', gdv1: 'Phan Tran A Lem', gdv2: '', gdv3: '', tl1: '', tl2: '', tl3: '', received: '2026-12-05', deadline: '2026-12-28', sampleRequestDate: '2026-12-08', sampleReplyDate: '2026-12-12', completed: '', ok: 0, notOk: 0, insufficient: 0 },
       { id: 'c3', stt: 3, field: 'Số khung số máy', subtype: 'Đục sửa', cqtc: 'TAND khu vực, QĐTC số 05/QĐ, 10/12/2026', tier: 'Tòa án nhân dân', reqCount: 1, caseNo: 'SK-03/2026', content: 'Giám định số khung, số máy xe mô tô', gdv1: 'Phan Tran A Lem', gdv2: '', gdv3: '', tl1: '', tl2: '', tl3: '', received: '2026-12-10', deadline: '2026-12-30', sampleRequestDate: '', sampleReplyDate: '', completed: '', ok: 0, notOk: 0, insufficient: 0 }
     ];
-
     let users = [], cases = [], milestones = [], currentUser = null;
-
     function loadJSON(key, fallback) {
       try { const raw = localStorage.getItem(key); if (!raw) return structuredClone(fallback); const p = JSON.parse(raw); return Array.isArray(p) && p.length ? p : structuredClone(fallback); }
       catch { return structuredClone(fallback); }
@@ -1040,6 +1003,13 @@
     function openCompleteModal(id) {
       const c = cases.find(x => x.id === id); if (!c) return;
       const isAdmin = currentUser && currentUser.role === 'admin';
+      const modal = document.getElementById('complete-modal');
+      if (modal) {
+        modal.dataset.origExReq = String(c.explainRequest || '').trim();
+        modal.dataset.origExRep = String(c.explainReply || '').trim();
+        modal.dataset.origPrReq = String(c.proposalRequest || '').trim();
+        modal.dataset.origPrRep = String(c.proposalReply || '').trim();
+      }
       document.getElementById('cm-id').value = c.id;
       document.getElementById('cm-info').textContent = `STT ${c.stt} - ${c.caseNo}: ${c.content}`;
       document.getElementById('cm-sampleRequestDate').value = c.sampleRequestDate || '';
@@ -1048,7 +1018,6 @@
       const dcInit = getDossierConclusion(c);
       document.getElementById('cm-dossierNo').value = dcInit.dossier; document.getElementById('cm-conclusionNo').value = dcInit.conclusion;
       document.getElementById('cm-ok').value = c.ok || 0; document.getElementById('cm-notOk').value = c.notOk || 0; document.getElementById('cm-insufficient').value = c.insufficient || 0;
-
       const exSec = document.getElementById('cm-explain-section');
       const exAdminWrap = document.getElementById('cm-explain-admin-wrap');
       const exReqInput = document.getElementById('cm-explain-request');
@@ -1072,7 +1041,6 @@
       } else {
         exSec.style.display = 'none'; exView.textContent = ''; exReply.value = ''; exReqActorEl.textContent = ''; exRepActorEl.textContent = '';
       }
-
       const prAdminWrap = document.getElementById('cm-proposal-admin-wrap');
       const prReqInput = document.getElementById('cm-proposal-request');
       const prView = document.getElementById('cm-proposal-request-view');
@@ -1090,7 +1058,6 @@
       prReply.value = String(c.proposalReply || '').trim();
       prReqActorEl.textContent = prReqActor ? `✍ Chỉ đạo gần nhất: ${prReqActor}` : '';
       prRepActorEl.textContent = prRepActor ? `✍ Đề xuất gần nhất: ${prRepActor}` : '';
-
       document.getElementById('complete-modal').classList.add('open');
     }
     function closeCompleteModal() { document.getElementById('complete-modal').classList.remove('open'); }
@@ -1154,7 +1121,6 @@
           localStorage.removeItem('kths_pending_updates_v1');
           saveAll();
           renderAll();
-
           if (window.api && currentUser && currentUser.role === 'admin') {
             try {
               const payloadCases = cases.map(c => {
@@ -1243,10 +1209,9 @@
     function renderAll() { renderList(); renderReport(); }
     document.addEventListener('DOMContentLoaded', () => { loadData(); applyReportPeriodPreset(); applyAuthUI(); });
   </script>
-
   <script>
   (function () {
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxjk_KWQOtBtrL180X-_SIwCRlmm8aGD0FOJjvSVtx2IguLkrEouraUfD18oJ7egDcL/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyfITL7M17-e0R7HwrTMIb6tWaL46avHPHoJ2YXdo0TSzJisVKbkKIGC1YnWlVfYrbk/exec';
     let authCreds = { username: '', pass: '' };
     window.setApiAuth = function (username, pass) { authCreds = { username: String(username || '').trim().toLowerCase(), pass: String(pass || '').trim() }; };
     window.api = async function api(action, payload = {}) {
@@ -1277,18 +1242,22 @@
         const prActor = String(sc.proposalActor ?? '').trim() || ex.proposalActor || '';
         const exPair = parseActorPair(exActor, '');
         const prPair = parseActorPair(prActor, '');
+        const exReqActor = String(sc.explainReqActor ?? '').trim() || exPair.first || ex.explainReqActor || '';
+        const exRepActor = String(sc.explainReplyActor ?? '').trim() || exPair.second || ex.explainReplyActor || '';
+        const prReqActor = String(sc.proposalReqActor ?? '').trim() || prPair.first || ex.proposalReqActor || '';
+        const prRepActor = String(sc.proposalReplyActor ?? '').trim() || prPair.second || ex.proposalReplyActor || '';
         const base = {
           ...sc,
           explainRequest: String(sc.explainRequest ?? '').trim() || ex.explainRequest || '',
           explainReply: String(sc.explainReply ?? '').trim() || ex.explainReply || '',
           proposalRequest: String(sc.proposalRequest ?? '').trim() || ex.proposalRequest || '',
           proposalReply: String(sc.proposalReply ?? '').trim() || ex.proposalReply || '',
-          explainActor: exActor,
-          proposalActor: prActor,
-          explainReqActor: ex.explainReqActor || exPair.first || '',
-          explainReplyActor: ex.explainReplyActor || exPair.second || '',
-          proposalReqActor: ex.proposalReqActor || prPair.first || '',
-          proposalReplyActor: ex.proposalReplyActor || prPair.second || ''
+          explainActor: exActor || packActorPair(exReqActor, exRepActor),
+          proposalActor: prActor || packActorPair(prReqActor, prRepActor),
+          explainReqActor: exReqActor,
+          explainReplyActor: exRepActor,
+          proposalReqActor: prReqActor,
+          proposalReplyActor: prRepActor
         };
         const p = pendingMap[sc.id];
         return p ? { ...base, ...p } : base;
@@ -1334,19 +1303,24 @@
       if (e && e.preventDefault) e.preventDefault(); if (isSavingComplete) return; isSavingComplete = true;
       const btn = document.getElementById('btn-save-complete'), oldText = btn ? btn.textContent : 'Lưu cập nhật';
       if (btn) { btn.disabled = true; btn.textContent = 'Đang lưu...'; }
+      const modal = document.getElementById('complete-modal');
       const id = document.getElementById('cm-id').value, c = cases.find(x => x.id === id);
       if (!c) { isSavingComplete = false; if (btn) { btn.disabled = false; btn.textContent = oldText; } return; }
       const isAdmin = currentUser && currentUser.role === 'admin';
       const dossierNo = document.getElementById('cm-dossierNo').value.trim(), conclusionNo = document.getElementById('cm-conclusionNo').value.trim();
-      const nextExplainReq = isAdmin ? (document.getElementById('cm-explain-request')?.value || '').trim() : String(c.explainRequest || '').trim();
-      const nextExplainReply = (nextExplainReq || String(c.explainReply || '').trim()) ? (document.getElementById('cm-explain-reply')?.value || '').trim() : '';
-      const nextProposalReq = isAdmin ? (document.getElementById('cm-proposal-request')?.value || '').trim() : String(c.proposalRequest || '').trim();
+      const origExReq = modal?.dataset.origExReq ?? String(c.explainRequest || '').trim();
+      const origExRep = modal?.dataset.origExRep ?? String(c.explainReply || '').trim();
+      const origPrReq = modal?.dataset.origPrReq ?? String(c.proposalRequest || '').trim();
+      const origPrRep = modal?.dataset.origPrRep ?? String(c.proposalReply || '').trim();
+      const nextExplainReq = isAdmin ? (document.getElementById('cm-explain-request')?.value || '').trim() : origExReq;
+      const nextExplainReply = (nextExplainReq || origExRep) ? (document.getElementById('cm-explain-reply')?.value || '').trim() : '';
+      const nextProposalReq = isAdmin ? (document.getElementById('cm-proposal-request')?.value || '').trim() : origPrReq;
       const nextProposalReply = (document.getElementById('cm-proposal-reply')?.value || '').trim();
       const nowStamp = makeActorLabel();
-      const exReqChanged = nextExplainReq !== String(c.explainRequest || '').trim();
-      const exRepChanged = nextExplainReply !== String(c.explainReply || '').trim();
-      const prReqChanged = nextProposalReq !== String(c.proposalRequest || '').trim();
-      const prRepChanged = nextProposalReply !== String(c.proposalReply || '').trim();
+      const exReqChanged = nextExplainReq !== origExReq;
+      const exRepChanged = nextExplainReply !== origExRep;
+      const prReqChanged = nextProposalReq !== origPrReq;
+      const prRepChanged = nextProposalReply !== origPrRep;
       const exPairOld = parseActorPair(c.explainActor, '');
       const prPairOld = parseActorPair(c.proposalActor, '');
       const nextExReqActor = exReqChanged ? nowStamp : String(c.explainReqActor || exPairOld.first || '').trim();
@@ -1355,7 +1329,6 @@
       const nextPrRepActor = prRepChanged ? nowStamp : String(c.proposalReplyActor || prPairOld.second || '').trim();
       const packedExplainActor = packActorPair(nextExReqActor, nextExRepActor);
       const packedProposalActor = packActorPair(nextPrReqActor, nextPrRepActor);
-
       const patch = {
         id,
         sampleRequestDate: document.getElementById('cm-sampleRequestDate').value,
@@ -1381,6 +1354,11 @@
       Object.assign(c, patch); saveAll(); closeCompleteModal(); renderAll();
       try {
         await window.api('updateComplete', patch);
+        try {
+          const pm = JSON.parse(localStorage.getItem('kths_pending_updates_v1') || '{}') || {};
+          delete pm[id];
+          localStorage.setItem('kths_pending_updates_v1', JSON.stringify(pm));
+        } catch {}
         await window.refreshFromSheet(); renderAll();
       } catch (err) { console.warn('Sync complete:', err); }
       finally { isSavingComplete = false; if (btn) { btn.disabled = false; btn.textContent = oldText; } }
