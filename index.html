@@ -876,29 +876,54 @@
       downloadBlob(new Blob([JSON.stringify({ users, cases, milestones, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' }), `kths-backup-${new Date().toISOString().slice(0,10)}.json`);
     }
     function importJSON(e) {
-      const file = e.target.files?.[0]; if (!file) return;
+      const file = e.target.files?.[0];
+      if (!file) return;
       const reader = new FileReader();
       reader.onload = async () => {
         try {
           const data = JSON.parse(reader.result);
-          if (Array.isArray(data.cases)) cases = data.cases.map((c, idx) => ({ ...c, stt: Number(c.stt || idx + 1), caseNo: String(c.caseNo || '').trim() }));
+          if (Array.isArray(data.cases)) {
+            cases = data.cases
+              .map((c, idx) => ({
+                ...c,
+                stt: Number(c.stt || idx + 1),
+                caseNo: String(c.caseNo || '').trim()
+              }))
+              .sort((a, b) => (Number(a.stt) || 0) - (Number(b.stt) || 0));
+          }
           if (Array.isArray(data.users) && data.users.length) users = data.users;
           if (Array.isArray(data.milestones)) milestones = data.milestones;
           localStorage.removeItem('kths_pending_updates_v1');
-          saveAll(); renderAll();
+          saveAll();
+          renderAll();
+
           if (window.api && currentUser && currentUser.role === 'admin') {
             try {
-              for (const c of cases) {
+              const payloadCases = cases.map(c => {
                 const dcSync = getDossierConclusion(c);
-                await window.api('upsertCase', { ...c, dossierNo: dcSync.dossier, conclusionNo: dcSync.conclusion, dossierConclusionNo: (dcSync.dossier || dcSync.conclusion) ? `${dcSync.dossier}\n${dcSync.conclusion}` : '' });
-              }
-              await window.refreshFromSheet(); renderAll();
-            } catch (err) { console.warn('Sync restored JSON to Sheet:', err); }
+                return {
+                  ...c,
+                  dossierNo: dcSync.dossier,
+                  conclusionNo: dcSync.conclusion,
+                  dossierConclusionNo: (dcSync.dossier || dcSync.conclusion)
+                    ? `${dcSync.dossier}\n${dcSync.conclusion}`
+                    : ''
+                };
+              });
+              await window.api('restoreCases', { cases: payloadCases });
+              await window.refreshFromSheet();
+              renderAll();
+            } catch (err) {
+              console.warn('Sync restored JSON to Sheet:', err);
+            }
           }
-          alert('Khôi phục dữ liệu thành công!');
-        } catch { alert('File JSON không hợp lệ.'); }
+          alert('Khôi phục dữ liệu thành công và đã giữ đúng thứ tự STT!');
+        } catch {
+          alert('File JSON không hợp lệ.');
+        }
       };
-      reader.readAsText(file); e.target.value = '';
+      reader.readAsText(file);
+      e.target.value = '';
     }
     function openPasswordModal() {
       if (!currentUser) return;
@@ -963,7 +988,7 @@
 
   <script>
   (function () {
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwdziVwQoL3rFBJP9FZsrPjEtrV_LggkPuKSMTi_bC4pOUvz2x1zFw6hbltIplByp7w/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxBPdVIzj79AsUULUqRc8SjpPIigtfEatO_Cr0cKPaufV_O4-qkGPgXGAWgns-3TR7j/exec';
     let authCreds = { username: '', pass: '' };
     window.setApiAuth = function (username, pass) { authCreds = { username: String(username || '').trim().toLowerCase(), pass: String(pass || '').trim() }; };
     window.api = async function api(action, payload = {}) {
