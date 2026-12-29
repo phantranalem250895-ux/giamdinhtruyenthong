@@ -632,8 +632,13 @@
       if (!req && !rep) return '<span class="muted">—</span>';
       const needAction = (mode === 'explain') ? (!!req && !rep) : false;
       const parts = [];
-      if (req) parts.push(`<span class="note-line-label">${mode === 'explain' ? 'Yêu cầu:' : 'Chỉ đạo/ĐX (CH):'}</span> ${escHtml(req)}`);
-      if (rep) parts.push(`<span class="note-line-label">${mode === 'explain' ? 'Giải trình:' : 'Ý kiến (CB):'}</span> ${escHtml(rep)}`);
+      if (mode === 'proposal') {
+        if (rep) parts.push(`<span class="note-line-label">Ý kiến (CB):</span> ${escHtml(rep)}`);
+        if (req) parts.push(`<span class="note-line-label">Chỉ đạo/ĐX (CH):</span> ${escHtml(req)}`);
+      } else {
+        if (req) parts.push(`<span class="note-line-label">Yêu cầu:</span> ${escHtml(req)}`);
+        if (rep) parts.push(`<span class="note-line-label">Giải trình:</span> ${escHtml(rep)}`);
+      }
       const actorHtml = actorText ? `<div class="note-meta">✍ ${escHtml(actorText)}</div>` : '';
       const cardClass = needAction ? 'note-card explain warn' : (mode === 'explain' ? 'note-card explain' : 'note-card');
       return `<div class="${cardClass}">${parts.join('<br>')}${actorHtml}</div>`;
