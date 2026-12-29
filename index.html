@@ -140,6 +140,14 @@
         min-width: 0 !important;
         table-layout: fixed !important;
         border-collapse: collapse !important;
+        #app thead th, #app th,
+      #app tbody td, #app td,
+      #app .report-table th, #app .report-table td,
+      #app .report-table td:nth-child(4),
+      #app .report-table td:nth-child(8) {
+        text-align: center !important;
+        vertical-align: middle !important;
+      }
       }
 
       #app thead th, #app th,
@@ -1072,7 +1080,7 @@
 
   <script>
   (function () {
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwg0dPEbV7i4Ls8hjflyRulAkRZoraNgsOwTg6mFG8lTiwJS2Ggy37DG4f1ktFjTD19/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzez8AJWjvBpQ49biBzlMhx28blvbrtshvGgevQbQzTYxMOyY4ydpjJ_NxqPHJiXcGN/exec';
     let authCreds = { username: '', pass: '' };
     window.setApiAuth = function (username, pass) { authCreds = { username: String(username || '').trim().toLowerCase(), pass: String(pass || '').trim() }; };
     window.api = async function api(action, payload = {}) {
