@@ -3,64 +3,68 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="data:," />
-  <title>Giám định truyền thống - Phòng Kỹ thuật hình sự</title>
+  <title>Giám định truyền thống - KTHS</title>
   <style>
     :root {
-      --primary: #14532d; --primary-2: #166534; --bg: #f1f5f9; --card: #ffffff;
-      --border: #cbd5e1; --text: #0f172a; --muted: #64748b;
-      --warn-bg: #fef3c7; --warn-text: #92400e; --ok-bg: #dcfce7; --ok-text: #166534;
-      --todo-bg: #fee2e2; --todo-text: #991b1b;
+      --primary: #14532d; --primary-2: #166534; --accent: #eab308;
+      --border: #cbd5e1; --bg: #f1f5f9; --text: #0f172a; --muted: #475569;
     }
-    *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); font-size: 13px; }
-    header { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 30; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; color: var(--text); background: var(--bg); font-size: 13px; }
+    header { background: #14532d; color: #fff; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     header h1 { margin: 0; font-size: 18px; }
     header p { margin: 2px 0 0; font-size: 12px; opacity: .9; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    button, .btn { border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.14); color: #fff; padding: 7px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
-    button:hover, .btn:hover { background: rgba(255,255,255,.24); }
-    button.primary { background: #fff; color: var(--primary); border-color: #fff; }
-    button.danger { background: #991b1b; border-color: #fca5a5; }
-    .btn-dark { background: var(--primary-2); color: #fff; border: 1px solid var(--primary); }
-    .btn-light { background: #fff; color: var(--text); border: 1px solid var(--border); }
-    .user-pill { background: rgba(255,255,255,.18); padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-    .container { max-width: 1600px; margin: 16px auto; padding: 0 16px 40px; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-    .tab-btn { background: #fff; color: var(--text); border: 1px solid var(--border); padding: 9px 14px; border-radius: 8px; font-weight: 600; }
-    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .user-pill { background: rgba(255,255,255,.15); padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    button, .btn { border: 1px solid #94a3b8; background: #fff; color: #0f172a; padding: 7px 11px; border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+    button.primary, .btn.primary { background: #eab308; border-color: #ca8a04; color: #0f172a; }
+    button.btn-dark { background: #14532d; border-color: #14532d; color: #fff; }
+    button.btn-light { background: #f8fafc; color: #0f172a; }
+    button.danger { background: #dc2626; border-color: #b91c1c; color: #fff; }
+    .container { max-width: 100%; margin: 0 auto; padding: 14px 16px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tab-btn { background: #fff; border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; font-weight: 700; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
     .card h2 { margin: 0 0 10px; font-size: 15px; color: var(--primary); }
-    .grid-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .kpi { background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: 8px; padding: 10px 12px; }
+    .grid-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
     .kpi .label { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
-    .kpi .val { font-size: 22px; font-weight: 700; margin-top: 4px; }
-    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; align-items: end; }
-    label { display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 4px; }
-    input, select, textarea { width: 100%; padding: 7px 9px; border: 1px solid var(--border); border-radius: 6px; font-size: 12.5px; font-family: inherit; background: #fff; }
+    .kpi .val { font-size: 24px; font-weight: 800; margin-top: 4px; color: var(--primary); }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; align-items: end; }
+    label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 7px 9px; border: 1px solid var(--border); border-radius: 7px; font-size: 12.5px; font-family: inherit; background: #fff; }
     textarea { min-height: 64px; resize: vertical; }
-    .table-wrap { overflow: auto; border: 1px solid var(--border); border-radius: 8px; max-height: 68vh; background: #fff; }
-    table { border-collapse: collapse; width: 100%; min-width: 2150px; }
-    th, td { border: 1px solid #e2e8f0; padding: 6px 8px; text-align: center; vertical-align: middle; font-size: 12px; }
-    th { background: #ecfdf5; color: var(--primary); position: sticky; top: 0; z-index: 10; font-weight: 700; white-space: nowrap; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
-    .b-ok { background: var(--ok-bg); color: var(--ok-text); }
-    .b-warn { background: var(--warn-bg); color: var(--warn-text); }
-    .b-todo { background: var(--todo-bg); color: var(--todo-text); }
+    .table-wrap { width: 100%; overflow: auto; max-height: 68vh; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; min-width: 2400px; }
+    th, td { border: 1px solid var(--border); padding: 7px 8px; font-size: 12px; }
+    th { position: sticky; top: 0; z-index: 2; background: #14532d; color: #fff; }
+    .muted { color: var(--muted); font-size: 11.5px; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .b-ok { background: #dcfce7; color: #166534; }
+    .b-warn { background: #fee2e2; color: #991b1b; }
+    .b-todo { background: #fef3c7; color: #92400e; }
     .b-explain { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
-    .b-explain-done { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
-    #app tbody tr.row-explain-alert { background: #fff7ed !important; }
-    #app tbody tr.row-explain-alert:hover { background: #ffedd5 !important; }
-    .explain-box { border: 1.5px solid #fdba74; background: #fff7ed; border-radius: 8px; padding: 10px 12px; margin-top: 12px; }
-    .explain-box .explain-title { font-size: 12px; font-weight: 800; color: #9a3412; margin-bottom: 6px; text-transform: uppercase; }
-    .explain-readonly { background: #ffffff; border: 1px solid #fed7aa; border-radius: 6px; padding: 7px 9px; font-size: 12.5px; color: #7c2d12; white-space: pre-wrap; margin-bottom: 8px; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.58); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+    .b-explain-done { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
+    .b-proposal { background: #ccfbf1; color: #115e59; border: 1px solid #5eead4; }
+    tr.row-explain-alert td { background: #fff7ed !important; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 100; }
     .modal-backdrop.open { display: flex; }
-    .modal { background: #fff; border-radius: 12px; width: 100%; max-width: 960px; max-height: 92vh; overflow: auto; padding: 18px 20px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
-    .modal.sm { max-width: 460px; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
-    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 14px; }
-    .muted { color: var(--muted); font-size: 12px; }
+    .modal { background: #fff; border-radius: 12px; width: 100%; max-width: 960px; max-height: 92vh; overflow: auto; padding: 18px; border: 2px solid var(--primary); }
+    .modal.sm { max-width: 560px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    .explain-box { margin-top: 12px; padding: 12px; border-radius: 8px; border: 1.5px solid #fdba74; background: #fff7ed; }
+    .explain-box.proposal { border-color: #5eead4; background: #f0fdfa; }
+    .explain-title { font-size: 13px; font-weight: 800; color: #9a3412; margin-bottom: 8px; }
+    .explain-box.proposal .explain-title { color: #0f766e; }
+    .explain-readonly { background: #fff; border: 1px dashed #fb923c; border-radius: 6px; padding: 8px 10px; font-size: 12.5px; color: #7c2d12; white-space: pre-wrap; margin-bottom: 8px; }
+    .explain-box.proposal .explain-readonly { border-color: #2dd4bf; color: #115e59; }
+    .note-cell { text-align: left !important; min-width: 205px; max-width: 270px; white-space: normal !important; }
+    .note-card { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 3px solid #0f766e; border-radius: 6px; padding: 5px 7px; font-size: 11.5px; line-height: 1.35; white-space: pre-wrap; }
+    .note-card.explain { border-left-color: #d97706; }
+    .note-card.warn { background: #fff7ed; border-color: #fdba74; border-left-color: #c2410c; }
+    .note-meta { margin-top: 4px; font-size: 10.5px; color: #475569; font-weight: 600; }
+    .note-line-label { font-weight: 700; color: #0f172a; }
     .actions-cell { white-space: nowrap; }
     .actions-cell button { padding: 4px 7px; font-size: 11px; }
     .milestone-item { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; background: #f8fafc; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
@@ -140,31 +144,13 @@
         min-width: 0 !important;
         table-layout: fixed !important;
         border-collapse: collapse !important;
-        #app thead th, #app th,
-      #app tbody td, #app td,
-      #app .report-table th, #app .report-table td,
-      #app .report-table td:nth-child(4),
-      #app .report-table td:nth-child(8) {
-        text-align: center !important;
-        vertical-align: middle !important;
-      }
-        #kths-report-sheet table,
-      #kths-report-sheet th,
-      #kths-report-sheet td,
-      .report-group-summary table,
-      .report-group-summary th,
-      .report-group-summary td,
-      #report-tbody-domain-summary td,
-      #tbody-report-tier td {
-        text-align: center !important;
-        vertical-align: middle !important;
-        padding-left: 2px !important;
-        padding-right: 2px !important;
-      }
       }
 
       #app thead th, #app th,
-      #app tbody td, #app td {
+      #app tbody td, #app td,
+      #kths-report-sheet table, #kths-report-sheet th, #kths-report-sheet td,
+      .report-group-summary table, .report-group-summary th, .report-group-summary td,
+      #report-tbody-domain-summary td, #tbody-report-tier td {
         position: static !important;
         min-width: 0 !important;
         width: auto !important;
@@ -176,6 +162,8 @@
         line-height: 1.15 !important;
         padding: 2.5px 2px !important;
         box-sizing: border-box !important;
+        text-align: center !important;
+        vertical-align: middle !important;
       }
 
       #app thead th, #app th {
@@ -191,32 +179,21 @@
         border: 0.6pt solid #475569 !important;
       }
 
-      /* Khóa các cột ngày & số ngắn không bị bẻ gãy giữa chừng */
-      #app .report-table th:nth-child(1), #app .report-table td:nth-child(1) { width: 2.6%; white-space: nowrap !important; } /* STT */
-      #app .report-table th:nth-child(6), #app .report-table td:nth-child(6) { width: 3.4%; white-space: nowrap !important; } /* SL YC */
-      #app .report-table th:nth-child(15), #app .report-table td:nth-child(15), /* Ngày tiếp nhận */
-      #app .report-table th:nth-child(16), #app .report-table td:nth-child(16), /* Thời hạn */
-      #app .report-table th:nth-child(17), #app .report-table td:nth-child(17), /* Ngày ĐN mẫu */
-      #app .report-table th:nth-child(19), #app .report-table td:nth-child(19) { width: 5.6%; white-space: nowrap !important; } /* Ngày hoàn thành */
+      #app .report-table th:nth-child(1), #app .report-table td:nth-child(1) { width: 2.6%; white-space: nowrap !important; }
+      #app .report-table th:nth-child(6), #app .report-table td:nth-child(6) { width: 3.4%; white-space: nowrap !important; }
+      #app .report-table th:nth-child(15), #app .report-table td:nth-child(15),
+      #app .report-table th:nth-child(16), #app .report-table td:nth-child(16),
+      #app .report-table th:nth-child(17), #app .report-table td:nth-child(17),
+      #app .report-table th:nth-child(19), #app .report-table td:nth-child(19) { width: 5.6%; white-space: nowrap !important; }
 
-      /* Thu gọn cột mẫu bổ sung khi in */
       #app .report-table th.col-mau-bo-sung,
-      #app .report-table td:nth-child(18) {
-        width: 6.4% !important;
-        min-width: 0 !important;
-        white-space: normal !important;
-      }
+      #app .report-table td:nth-child(18) { width: 6.4% !important; min-width: 0 !important; white-space: normal !important; }
 
-      /* Cột Số HS / Số KL & thống kê ở Phần II, III */
       #app .report-table th:nth-child(20), #app .report-table td:nth-child(20) { width: 8.2%; white-space: normal !important; }
       #app .report-table th:nth-child(21), #app .report-table td:nth-child(21) { width: 3.4%; white-space: nowrap !important; }
       #app .report-table th:nth-child(22), #app .report-table td:nth-child(22),
       #app .report-table th:nth-child(23), #app .report-table td:nth-child(23),
       #app .report-table th:nth-child(24), #app .report-table td:nth-child(24) { width: 3.3%; white-space: nowrap !important; }
-
-      /* Cho phép nội dung dài xuống dòng đẹp */
-      #app .report-table td:nth-child(4), /* CQTC */
-      #app .report-table td:nth-child(8) { text-align: left !important; }
 
       #app .report-table td:nth-child(20) > div { white-space: normal !important; word-break: break-word !important; }
 
@@ -299,7 +276,7 @@
             <div><label>Từ khóa</label><input id="f-keyword" oninput="renderAll()" /></div>
             <div><label>Lĩnh vực</label><select id="f-field" onchange="renderAll()"><option value="">Tất cả</option><option>Tài liệu</option><option>Đường vân</option><option>Số khung số máy</option><option>Tài liệu (NTT)</option><option>Đường vân (NTT)</option><option>Khác</option></select></div>
             <div><label>Phân cấp ĐTV thụ lý</label><select id="f-tier" onchange="renderAll()"><option value="">Tất cả phân cấp</option><option value="xaphuong">Cấp xã / phường</option><option value="phong">Phòng nghiệp vụ (PC...)</option><option value="khac">Tòa án / VKS / Quân đội / Khác</option></select></div>
-            <div><label>Mức độ cảnh báo (≤ 5 ngày)</label><select id="f-alert" onchange="renderAll()"><option value="">Tất cả</option><option value="Hoàn thành">Hoàn thành</option><option value="Cảnh báo">Cảnh báo</option><option value="Chưa hoàn thành">Chưa hoàn thành</option><option value="Có yêu cầu giải trình">Có yêu cầu giải trình</option><option value="Cần giải trình">Cần giải trình (chưa trả lời)</option><option value="Đã giải trình">Đã giải trình</option></select></div>
+            <div><label>Mức độ cảnh báo (≤ 5 ngày)</label><select id="f-alert" onchange="renderAll()"><option value="">Tất cả</option><option value="Hoàn thành">Hoàn thành</option><option value="Cảnh báo">Cảnh báo</option><option value="Chưa hoàn thành">Chưa hoàn thành</option><option value="Có yêu cầu giải trình">Có yêu cầu giải trình</option><option value="Cần giải trình">Cần giải trình (chưa trả lời)</option><option value="Đã giải trình">Đã giải trình</option><option value="Có đề xuất">Có đề xuất</option></select></div>
             <div class="admin-only"><label>Cán bộ tham gia</label><select id="f-staff" onchange="renderAll()"><option value="">Tất cả cán bộ</option></select></div>
             <div><label>Từ STT</label><input type="number" id="f-from-stt" min="1" oninput="renderAll()" /></div>
           </div>
@@ -316,7 +293,7 @@
                   <th>STT</th><th>Lĩnh vực</th><th>Loại hình</th><th>CQTC, số QĐTC, ngày</th><th>Cấp Điều tra viên thụ lý</th><th>Số lượng yêu cầu</th><th>Số vụ giám định</th><th>Nội dung vụ việc</th>
                   <th>Giám định viên 1</th><th>Giám định viên 2</th><th>Giám định viên 3</th><th>Trợ lý 1</th><th>Trợ lý 2</th><th>Trợ lý 3</th>
                   <th>Ngày tiếp nhận</th><th>Thời hạn giám định</th><th>Ngày đề nghị cung cấp mẫu</th><th class="col-mau-bo-sung">Ngày nhận được mẫu bổ sung/<br>CV không cung cấp được mẫu</th><th>Ngày hoàn thành</th><th>Số hồ sơ lập/<br>Số kết luận</th><th>Số ngày xử lý</th>
-                  <th>Khẳng định đúng</th><th>Khẳng định không đúng</th><th>Không đủ cơ sở</th><th>Mức độ cảnh báo</th><th>Yêu cầu giải trình</th><th>Ý kiến giải trình</th><th class="no-print">Thao tác</th>
+                  <th>Khẳng định đúng</th><th>Khẳng định không đúng</th><th>Không đủ cơ sở</th><th>Mức độ cảnh báo</th><th>Giải trình</th><th>Đề xuất</th><th class="no-print">Thao tác</th>
                 </tr>
               </thead>
               <tbody id="tbody-cases"></tbody>
@@ -472,6 +449,10 @@
           <label style="color:#9a3412;">Yêu cầu giải trình (Chỉ huy nhập nội dung yêu cầu)</label>
           <textarea id="c-explainRequest" placeholder="Nhập nội dung yêu cầu cán bộ đứng tên giải trình (để trống nếu không yêu cầu)..."></textarea>
         </div>
+        <div style="margin-top:10px;">
+          <label style="color:#0f766e;">Đề xuất / chỉ đạo xử lý (Chỉ huy nhập nội dung đề xuất)</label>
+          <textarea id="c-proposalRequest" placeholder="Nhập đề xuất hoặc chỉ đạo xử lý (để trống nếu chưa có)..."></textarea>
+        </div>
         <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn-light" onclick="closeModal()">Hủy</button><button type="submit" id="btn-save-case" class="btn-dark">Lưu vụ việc</button></div>
       </form>
     </div>
@@ -495,12 +476,31 @@
           <div><label>KĐ không đúng</label><input type="number" id="cm-notOk" min="0" value="0" /></div>
           <div><label>Không đủ CS</label><input type="number" id="cm-insufficient" min="0" value="0" /></div>
         </div>
+
         <div id="cm-explain-section" class="explain-box" style="display:none;">
-          <div class="explain-title">⚠ Yêu cầu giải trình của Quản trị</div>
+          <div class="explain-title">⚠ Giải trình vụ việc</div>
+          <div id="cm-explain-admin-wrap" style="display:none;margin-bottom:8px;">
+            <label for="cm-explain-request" style="color:#9a3412;">Yêu cầu giải trình (Chỉ huy nhập nội dung yêu cầu)</label>
+            <textarea id="cm-explain-request" placeholder="Nhập yêu cầu giải trình..."></textarea>
+          </div>
           <div id="cm-explain-request-view" class="explain-readonly"></div>
           <label for="cm-explain-reply" style="color:#9a3412;">Ý kiến giải trình của bạn</label>
           <textarea id="cm-explain-reply" placeholder="Nhập nội dung giải trình bổ sung..."></textarea>
+          <div id="cm-explain-actor-view" class="note-meta"></div>
         </div>
+
+        <div id="cm-proposal-section" class="explain-box proposal">
+          <div class="explain-title">💡 Đề xuất &amp; trao đổi xử lý</div>
+          <div id="cm-proposal-admin-wrap" style="display:none;margin-bottom:8px;">
+            <label for="cm-proposal-request" style="color:#0f766e;">Nội dung đề xuất / chỉ đạo (Chỉ huy)</label>
+            <textarea id="cm-proposal-request" placeholder="Nhập đề xuất hoặc chỉ đạo xử lý..."></textarea>
+          </div>
+          <div id="cm-proposal-request-view" class="explain-readonly" style="display:none;"></div>
+          <label for="cm-proposal-reply" style="color:#0f766e;">Ý kiến đề xuất / phản hồi</label>
+          <textarea id="cm-proposal-reply" placeholder="Nhập đề xuất, hướng xử lý của bạn..."></textarea>
+          <div id="cm-proposal-actor-view" class="note-meta"></div>
+        </div>
+
         <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px;">
           <button type="button" class="btn-light" onclick="closeCompleteModal()">Hủy</button>
           <button type="submit" id="btn-save-complete" class="btn-dark">Lưu cập nhật</button>
@@ -575,6 +575,16 @@
       let i = 1; while (taken.has(`${base}.${i}`)) i++;
       return `${base}.${i}`;
     }
+    function makeActorLabel() {
+      if (!currentUser) return '';
+      const isAdmin = currentUser.role === 'admin';
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mi = String(now.getMinutes()).padStart(2, '0');
+      return `${currentUser.name || currentUser.username} (${isAdmin ? 'Chỉ huy' : 'CB'}) • ${dd}/${mm} ${hh}:${mi}`;
+    }
     function ensureStaffAccountsFromCases(caseList) {
       const added = [];
       (caseList || []).forEach(c => {
@@ -607,7 +617,7 @@
       if (!dossier && !conclusion) return '';
       const d = dossier ? (dossier.endsWith(',') ? dossier : `${dossier},`) : '-';
       const k = conclusion ? conclusion.replace(/^,+\s*/, '') : '-';
-      return `<div style="white-space:nowrap;line-height:1.35;">${escHtml(d)}<br>${escHtml(k)}</div>`;
+      return `<div style="line-height:1.35;">${escHtml(d)}<br>${escHtml(k)}</div>`;
     }
     function formatFieldHtml(field) {
       const f = String(field || '');
@@ -615,6 +625,18 @@
       if (f === 'Đường vân (NTT)') return 'Đường vân<br>(NTT)';
       const m = f.match(/^(.+?)\s*\(NTT\)$/i);
       return m ? `${escHtml(m[1].trim())}<br>(NTT)` : escHtml(f);
+    }
+    function renderNoteCell(reqText, replyText, actorText, mode) {
+      const req = String(reqText || '').trim();
+      const rep = String(replyText || '').trim();
+      if (!req && !rep) return '<span class="muted">—</span>';
+      const needAction = (mode === 'explain') ? (!!req && !rep) : false;
+      const parts = [];
+      if (req) parts.push(`<span class="note-line-label">${mode === 'explain' ? 'Yêu cầu:' : 'Chỉ đạo/ĐX (CH):'}</span> ${escHtml(req)}`);
+      if (rep) parts.push(`<span class="note-line-label">${mode === 'explain' ? 'Giải trình:' : 'Ý kiến (CB):'}</span> ${escHtml(rep)}`);
+      const actorHtml = actorText ? `<div class="note-meta">✍ ${escHtml(actorText)}</div>` : '';
+      const cardClass = needAction ? 'note-card explain warn' : (mode === 'explain' ? 'note-card explain' : 'note-card');
+      return `<div class="${cardClass}">${parts.join('<br>')}${actorHtml}</div>`;
     }
     function parseDate(s) { if (!s) return null; const d = new Date(s + 'T00:00:00'); return isNaN(d.getTime()) ? null : d; }
     function fmtDate(s) { if (!s) return ''; const p = String(s).split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : s; }
@@ -686,15 +708,17 @@
         if (alertF) {
           const hasReq = !!String(c.explainRequest || '').trim();
           const hasReply = !!String(c.explainReply || '').trim();
+          const hasProp = !!String(c.proposalRequest || '').trim() || !!String(c.proposalReply || '').trim();
           if (alertF === 'Có yêu cầu giải trình') { if (!hasReq) return false; }
           else if (alertF === 'Cần giải trình') { if (!(hasReq && !hasReply)) return false; }
           else if (alertF === 'Đã giải trình') { if (!(hasReq && hasReply)) return false; }
+          else if (alertF === 'Có đề xuất') { if (!hasProp) return false; }
           else if (calcAlert(c) !== alertF) return false;
         }
         if (fromStt && Number(c.stt || 0) < fromStt) return false;
         if (staffF && ![c.gdv1,c.gdv2,c.gdv3,c.tl1,c.tl2,c.tl3].some(v => String(v || '').trim().toLowerCase() === staffF)) return false;
         if (kw) {
-          const hay = [c.stt, c.field, c.subtype, c.cqtc, c.tier, c.caseNo, c.content, c.gdv1, c.tl1].join(' ').toLowerCase();
+          const hay = [c.stt, c.field, c.subtype, c.cqtc, c.tier, c.caseNo, c.content, c.gdv1, c.tl1, c.explainRequest, c.explainReply, c.proposalRequest, c.proposalReply, c.explainActor, c.proposalActor].join(' ').toLowerCase();
           if (!hay.includes(kw)) return false;
         }
         return true;
@@ -733,10 +757,12 @@
         const bc = al === 'Hoàn thành' ? 'b-ok' : al === 'Cảnh báo' ? 'b-warn' : 'b-todo';
         const hasExplainReq = !!String(c.explainRequest || '').trim();
         const hasExplainReply = !!String(c.explainReply || '').trim();
+        const hasProposal = !!String(c.proposalRequest || '').trim() || !!String(c.proposalReply || '').trim();
         const rowClass = (hasExplainReq && !hasExplainReply) ? ' class="row-explain-alert"' : '';
         const explainBadge = hasExplainReq
           ? (hasExplainReply ? '<div style="margin-top:4px;"><span class="badge b-explain-done">Đã giải trình</span></div>' : '<div style="margin-top:4px;"><span class="badge b-explain">⚠ Cần giải trình</span></div>')
           : '';
+        const proposalBadge = hasProposal ? '<div style="margin-top:4px;"><span class="badge b-proposal">💡 Có đề xuất</span></div>' : '';
         return `<tr${rowClass}>
           <td>${idx + 1}</td><td>${formatFieldHtml(c.field)}</td><td>${escHtml(c.subtype||'')}</td><td>${escHtml(c.cqtc)}</td><td>${escHtml(c.tier)}</td>
           <td>${calcReqTotal(c)}</td><td>${escHtml(c.caseNo)}</td><td>${escHtml(c.content)}</td>
@@ -745,9 +771,9 @@
           <td>${fmtDate(c.received)}</td><td>${c.deadline ? fmtDate(c.deadline) : 'Không'}</td>
           <td>${fmtDate(c.sampleRequestDate)}</td><td>${fmtDate(c.sampleReplyDate)}</td><td>${fmtDate(c.completed)}</td><td>${formatDossierConclusionHtml(c)}</td>
           <td>${calcDays(c)}</td><td>${c.ok||0}</td><td>${c.notOk||0}</td><td>${c.insufficient||0}</td>
-          <td><span class="badge ${bc}">${al}</span>${explainBadge}</td>
-          <td style="text-align:left !important;min-width:160px;white-space:pre-wrap;">${hasExplainReq ? escHtml(c.explainRequest) : '<span class="muted">—</span>'}</td>
-          <td style="text-align:left !important;min-width:160px;white-space:pre-wrap;">${hasExplainReply ? escHtml(c.explainReply) : '<span class="muted">—</span>'}</td>
+          <td><span class="badge ${bc}">${al}</span>${explainBadge}${proposalBadge}</td>
+          <td class="note-cell">${renderNoteCell(c.explainRequest, c.explainReply, c.explainActor, 'explain')}</td>
+          <td class="note-cell">${renderNoteCell(c.proposalRequest, c.proposalReply, c.proposalActor, 'proposal')}</td>
           <td class="actions-cell no-print">
             <button type="button" class="btn-light" onclick="openCompleteModal('${c.id}')">Cập nhật</button>
             ${isAdmin ? `<button type="button" class="btn-dark" onclick="openForm('${c.id}')">Sửa</button> <button type="button" class="danger" onclick="deleteCase('${c.id}')">Xóa</button>` : ''}
@@ -770,21 +796,9 @@
     }
     function buildSummaryBlocks(receivedList, completedList, pendingList) {
       const calcGroup = fn => {
-        const r = receivedList.filter(fn).length;
-        const cArr = completedList.filter(fn);
-        const p = pendingList.filter(fn).length;
-        const ok = cArr.reduce((s, x) => s + Number(x.ok || 0), 0);
-        const nok = cArr.reduce((s, x) => s + Number(x.notOk || 0), 0);
-        const ins = cArr.reduce((s, x) => s + Number(x.insufficient || 0), 0);
-        return {
-          received: r,
-          completed: cArr.length,
-          pending: p,
-          reqDone: ok + nok + ins,
-          ok,
-          nok,
-          ins
-        };
+        const r = receivedList.filter(fn).length, cArr = completedList.filter(fn), p = pendingList.filter(fn).length;
+        const ok = cArr.reduce((s,x)=>s+Number(x.ok||0),0), nok = cArr.reduce((s,x)=>s+Number(x.notOk||0),0), ins = cArr.reduce((s,x)=>s+Number(x.insufficient||0),0);
+        return { received: r, completed: cArr.length, pending: p, reqDone: ok + nok + ins, ok, nok, ins };
       };
       const normField = f => FIELDS_ORDER.includes(f) ? f : 'Khác';
       return {
@@ -801,7 +815,7 @@
         ok: Number(a.ok || 0) + Number(r.ok || 0),
         nok: Number(a.nok || 0) + Number(r.nok || 0),
         ins: Number(a.ins || 0) + Number(r.ins || 0)
-      }), { received: 0, completed: 0, pending: 0, reqDone: 0, ok: 0, nok: 0, ins: 0 });
+      }), { received:0, completed:0, pending:0, reqDone:0, ok:0, nok:0, ins:0 });
     }
     function renderReport() {
       const { from, to, tierF, receivedList, completedList, pendingList } = getReportData();
@@ -905,6 +919,7 @@
       });
       ['ok','notOk','insufficient'].forEach(k => document.getElementById('c-' + k).value = c ? (c[k]||0) : 0);
       document.getElementById('c-explainRequest').value = c ? (c.explainRequest || '') : '';
+      document.getElementById('c-proposalRequest').value = c ? (c.proposalRequest || '') : '';
       if (!c) autoFillCaseNo();
       document.getElementById('modal').classList.add('open');
     }
@@ -915,6 +930,11 @@
       const btn = document.getElementById('btn-save-case'), oldText = btn ? btn.textContent : 'Lưu vụ việc';
       if (btn) { btn.disabled = true; btn.textContent = 'Đang lưu...'; }
       const id = document.getElementById('c-id').value || ('c' + Date.now());
+      const prev = cases.find(x => x.id === id) || {};
+      const nextExplainReq = (document.getElementById('c-explainRequest')?.value || '').trim();
+      const nextProposalReq = (document.getElementById('c-proposalRequest')?.value || '').trim();
+      const explainChanged = nextExplainReq !== String(prev.explainRequest || '').trim();
+      const proposalChanged = nextProposalReq !== String(prev.proposalRequest || '').trim();
       const obj = {
         id, stt: Number(document.getElementById('c-stt').value), field: document.getElementById('c-field').value,
         subtype: document.getElementById('c-subtype').value.trim(), cqtc: document.getElementById('c-cqtc').value.trim(),
@@ -928,8 +948,12 @@
         conclusionNo: document.getElementById('c-conclusionNo').value.trim(),
         ok: Number(document.getElementById('c-ok').value || 0), notOk: Number(document.getElementById('c-notOk').value || 0), insufficient: Number(document.getElementById('c-insufficient').value || 0),
         content: document.getElementById('c-content').value.trim(),
-        explainRequest: (document.getElementById('c-explainRequest')?.value || '').trim(),
-        explainReply: (cases.find(x => x.id === id)?.explainReply || '').trim()
+        explainRequest: nextExplainReq,
+        explainReply: String(prev.explainReply || '').trim(),
+        proposalRequest: nextProposalReq,
+        proposalReply: String(prev.proposalReply || '').trim(),
+        explainActor: explainChanged ? makeActorLabel() : String(prev.explainActor || '').trim(),
+        proposalActor: proposalChanged ? makeActorLabel() : String(prev.proposalActor || '').trim()
       };
       const idx = cases.findIndex(x => x.id === id); if (idx >= 0) cases[idx] = obj; else cases.push(obj);
       const createdAccs = ensureStaffAccountsFromCases([obj]);
@@ -947,6 +971,7 @@
     }
     function openCompleteModal(id) {
       const c = cases.find(x => x.id === id); if (!c) return;
+      const isAdmin = currentUser && currentUser.role === 'admin';
       document.getElementById('cm-id').value = c.id;
       document.getElementById('cm-info').textContent = `STT ${c.stt} - ${c.caseNo}: ${c.content}`;
       document.getElementById('cm-sampleRequestDate').value = c.sampleRequestDate || '';
@@ -955,21 +980,62 @@
       const dcInit = getDossierConclusion(c);
       document.getElementById('cm-dossierNo').value = dcInit.dossier; document.getElementById('cm-conclusionNo').value = dcInit.conclusion;
       document.getElementById('cm-ok').value = c.ok || 0; document.getElementById('cm-notOk').value = c.notOk || 0; document.getElementById('cm-insufficient').value = c.insufficient || 0;
-      const exSec = document.getElementById('cm-explain-section'), exView = document.getElementById('cm-explain-request-view'), exReply = document.getElementById('cm-explain-reply');
+
+      const exSec = document.getElementById('cm-explain-section');
+      const exAdminWrap = document.getElementById('cm-explain-admin-wrap');
+      const exReqInput = document.getElementById('cm-explain-request');
+      const exView = document.getElementById('cm-explain-request-view');
+      const exReply = document.getElementById('cm-explain-reply');
+      const exActor = document.getElementById('cm-explain-actor-view');
       const reqText = String(c.explainRequest || '').trim();
-      if (reqText) { exSec.style.display = 'block'; exView.textContent = reqText; exReply.value = String(c.explainReply || '').trim(); }
-      else { exSec.style.display = 'none'; exView.textContent = ''; exReply.value = ''; }
+      if (reqText || isAdmin) {
+        exSec.style.display = 'block';
+        exAdminWrap.style.display = isAdmin ? 'block' : 'none';
+        exReqInput.value = reqText;
+        exView.style.display = (!isAdmin && reqText) ? 'block' : 'none';
+        exView.textContent = reqText;
+        exReply.value = String(c.explainReply || '').trim();
+        exActor.textContent = c.explainActor ? `✍ Cập nhật giải trình gần nhất: ${c.explainActor}` : '';
+      } else {
+        exSec.style.display = 'none'; exView.textContent = ''; exReply.value = ''; exActor.textContent = '';
+      }
+
+      const prAdminWrap = document.getElementById('cm-proposal-admin-wrap');
+      const prReqInput = document.getElementById('cm-proposal-request');
+      const prView = document.getElementById('cm-proposal-request-view');
+      const prReply = document.getElementById('cm-proposal-reply');
+      const prActor = document.getElementById('cm-proposal-actor-view');
+      const prReqText = String(c.proposalRequest || '').trim();
+      prAdminWrap.style.display = isAdmin ? 'block' : 'none';
+      prReqInput.value = prReqText;
+      prView.style.display = (!isAdmin && prReqText) ? 'block' : 'none';
+      prView.textContent = prReqText;
+      prReply.value = String(c.proposalReply || '').trim();
+      prActor.textContent = c.proposalActor ? `✍ Cập nhật đề xuất gần nhất: ${c.proposalActor}` : '';
+
       document.getElementById('complete-modal').classList.add('open');
     }
     function closeCompleteModal() { document.getElementById('complete-modal').classList.remove('open'); }
     function submitComplete(e) {
       e.preventDefault();
       const id = document.getElementById('cm-id').value, c = cases.find(x => x.id === id); if (!c) return;
+      const isAdmin = currentUser && currentUser.role === 'admin';
       c.sampleRequestDate = document.getElementById('cm-sampleRequestDate').value;
       c.sampleReplyDate = document.getElementById('cm-sampleReplyDate').value;
       c.completed = document.getElementById('cm-completed').value;
       c.ok = Number(document.getElementById('cm-ok').value || 0); c.notOk = Number(document.getElementById('cm-notOk').value || 0); c.insufficient = Number(document.getElementById('cm-insufficient').value || 0);
-      if (String(c.explainRequest || '').trim()) c.explainReply = (document.getElementById('cm-explain-reply')?.value || '').trim();
+      const nextExplainReq = isAdmin ? (document.getElementById('cm-explain-request')?.value || '').trim() : String(c.explainRequest || '').trim();
+      const nextExplainReply = (nextExplainReq || String(c.explainReply || '').trim()) ? (document.getElementById('cm-explain-reply')?.value || '').trim() : '';
+      const nextProposalReq = isAdmin ? (document.getElementById('cm-proposal-request')?.value || '').trim() : String(c.proposalRequest || '').trim();
+      const nextProposalReply = (document.getElementById('cm-proposal-reply')?.value || '').trim();
+      const explainChanged = (nextExplainReq !== String(c.explainRequest || '').trim()) || (nextExplainReply !== String(c.explainReply || '').trim());
+      const proposalChanged = (nextProposalReq !== String(c.proposalRequest || '').trim()) || (nextProposalReply !== String(c.proposalReply || '').trim());
+      c.explainRequest = nextExplainReq;
+      c.explainReply = nextExplainReply;
+      c.proposalRequest = nextProposalReq;
+      c.proposalReply = nextProposalReply;
+      if (explainChanged) c.explainActor = makeActorLabel();
+      if (proposalChanged) c.proposalActor = makeActorLabel();
       saveAll(); closeCompleteModal(); renderAll();
     }
     function downloadBlob(blob, filename) {
@@ -1093,7 +1159,7 @@
 
   <script>
   (function () {
-    const API_URL = 'https://script.google.com/macros/s/AKfycbyR_r2YnM5eRnK-l-YbJiNhv24n6IQG_ledR42MfMEBKoNn08AY97iEvXzdQstMAvA9/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwQl2eT2RzMu1cR9Pxc2oqdEP3B5P7qBTjMd3QqS_b_ciItJbvmMXEKNugW9M7cr6Bo/exec';
     let authCreds = { username: '', pass: '' };
     window.setApiAuth = function (username, pass) { authCreds = { username: String(username || '').trim().toLowerCase(), pass: String(pass || '').trim() }; };
     window.api = async function api(action, payload = {}) {
@@ -1106,11 +1172,27 @@
     function mergeServerCases(serverCases) {
       if (!Array.isArray(serverCases)) return;
       let pendingMap = {}; try { pendingMap = JSON.parse(localStorage.getItem('kths_pending_updates_v1') || '{}') || {}; } catch {}
-      const localExplainMap = {};
-      (cases || []).forEach(lc => { if (lc && (lc.explainRequest || lc.explainReply)) localExplainMap[lc.id] = { explainRequest: lc.explainRequest || '', explainReply: lc.explainReply || '' }; });
+      const localNoteMap = {};
+      (cases || []).forEach(lc => {
+        if (lc && (lc.explainRequest || lc.explainReply || lc.proposalRequest || lc.proposalReply || lc.explainActor || lc.proposalActor)) {
+          localNoteMap[lc.id] = {
+            explainRequest: lc.explainRequest || '', explainReply: lc.explainReply || '',
+            proposalRequest: lc.proposalRequest || '', proposalReply: lc.proposalReply || '',
+            explainActor: lc.explainActor || '', proposalActor: lc.proposalActor || ''
+          };
+        }
+      });
       cases = serverCases.map(sc => {
-        const ex = localExplainMap[sc.id];
-        const base = { ...sc, explainRequest: String(sc.explainRequest ?? '').trim() ? String(sc.explainRequest).trim() : (ex ? ex.explainRequest : ''), explainReply: String(sc.explainReply ?? '').trim() ? String(sc.explainReply).trim() : (ex ? ex.explainReply : '') };
+        const ex = localNoteMap[sc.id] || {};
+        const base = {
+          ...sc,
+          explainRequest: String(sc.explainRequest ?? '').trim() || ex.explainRequest || '',
+          explainReply: String(sc.explainReply ?? '').trim() || ex.explainReply || '',
+          proposalRequest: String(sc.proposalRequest ?? '').trim() || ex.proposalRequest || '',
+          proposalReply: String(sc.proposalReply ?? '').trim() || ex.proposalReply || '',
+          explainActor: String(sc.explainActor ?? '').trim() || ex.explainActor || '',
+          proposalActor: String(sc.proposalActor ?? '').trim() || ex.proposalActor || ''
+        };
         const p = pendingMap[sc.id];
         return p ? { ...base, ...p } : base;
       });
@@ -1157,13 +1239,32 @@
       if (btn) { btn.disabled = true; btn.textContent = 'Đang lưu...'; }
       const id = document.getElementById('cm-id').value, c = cases.find(x => x.id === id);
       if (!c) { isSavingComplete = false; if (btn) { btn.disabled = false; btn.textContent = oldText; } return; }
+      const isAdmin = currentUser && currentUser.role === 'admin';
       const dossierNo = document.getElementById('cm-dossierNo').value.trim(), conclusionNo = document.getElementById('cm-conclusionNo').value.trim();
+      const nextExplainReq = isAdmin ? (document.getElementById('cm-explain-request')?.value || '').trim() : String(c.explainRequest || '').trim();
+      const nextExplainReply = (nextExplainReq || String(c.explainReply || '').trim()) ? (document.getElementById('cm-explain-reply')?.value || '').trim() : '';
+      const nextProposalReq = isAdmin ? (document.getElementById('cm-proposal-request')?.value || '').trim() : String(c.proposalRequest || '').trim();
+      const nextProposalReply = (document.getElementById('cm-proposal-reply')?.value || '').trim();
+      const explainChanged = (nextExplainReq !== String(c.explainRequest || '').trim()) || (nextExplainReply !== String(c.explainReply || '').trim());
+      const proposalChanged = (nextProposalReq !== String(c.proposalRequest || '').trim()) || (nextProposalReply !== String(c.proposalReply || '').trim());
+
       const patch = {
-        id, sampleRequestDate: document.getElementById('cm-sampleRequestDate').value, sampleReplyDate: document.getElementById('cm-sampleReplyDate').value,
-        completed: document.getElementById('cm-completed').value, dossierNo, conclusionNo,
+        id,
+        sampleRequestDate: document.getElementById('cm-sampleRequestDate').value,
+        sampleReplyDate: document.getElementById('cm-sampleReplyDate').value,
+        completed: document.getElementById('cm-completed').value,
+        dossierNo,
+        conclusionNo,
         dossierConclusionNo: (dossierNo || conclusionNo) ? `${dossierNo}\n${conclusionNo}` : '',
-        ok: Number(document.getElementById('cm-ok').value || 0), notOk: Number(document.getElementById('cm-notOk').value || 0), insufficient: Number(document.getElementById('cm-insufficient').value || 0),
-        explainRequest: c.explainRequest || '', explainReply: String(c.explainRequest || '').trim() ? (document.getElementById('cm-explain-reply')?.value || '').trim() : (c.explainReply || '')
+        ok: Number(document.getElementById('cm-ok').value || 0),
+        notOk: Number(document.getElementById('cm-notOk').value || 0),
+        insufficient: Number(document.getElementById('cm-insufficient').value || 0),
+        explainRequest: nextExplainReq,
+        explainReply: nextExplainReply,
+        proposalRequest: nextProposalReq,
+        proposalReply: nextProposalReply,
+        explainActor: explainChanged ? makeActorLabel() : String(c.explainActor || '').trim(),
+        proposalActor: proposalChanged ? makeActorLabel() : String(c.proposalActor || '').trim()
       };
       Object.assign(c, patch); saveAll(); closeCompleteModal(); renderAll();
       try {
