@@ -705,6 +705,7 @@
         if (el.tagName === 'OPTION') el.hidden = !isAdmin;
         else el.style.display = isAdmin ? '' : 'none';
       });
+    }
     function handleLogin(e) {
       if (e && e.preventDefault) e.preventDefault();
       loadUsers();
