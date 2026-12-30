@@ -1390,6 +1390,11 @@
       };
       Object.assign(c, patch); saveAll(); closeCompleteModal(); renderAll();
       try {
+        const pm = JSON.parse(localStorage.getItem('kths_pending_updates_v1') || '{}') || {};
+        pm[id] = patch;
+        localStorage.setItem('kths_pending_updates_v1', JSON.stringify(pm));
+      } catch {}
+      try {
         await window.api('updateComplete', patch);
         try {
           const pm = JSON.parse(localStorage.getItem('kths_pending_updates_v1') || '{}') || {};
@@ -1410,30 +1415,32 @@
   let liveSyncTimer = null;
     let lastSyncSig = '';
     let isBackgroundSyncing = false;
+    let suppressNextSigReset = false;
 
     function buildSyncSignature() {
       return (cases || []).map(c => [
-        c.id, c.stt, c.completed || '',
+        c.id, c.stt, c.updatedAt || '', c.completed || '',
         c.explainRequest || '', c.explainReply || '',
         c.proposalRequest || '', c.proposalReply || '',
-        c.explainActor || '', c.proposalActor || ''
+        c.explainReqActor || '', c.explainReplyActor || '',
+        c.proposalReqActor || '', c.proposalReplyActor || ''
       ].join('|')).join('~');
     }
 
     function hasOpenModalOrEditing() {
-      if (document.querySelector('.modal-backdrop.open')) return true;
-      const active = document.activeElement;
-      return !!(active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT'));
+      return !!document.querySelector('.modal-backdrop.open');
     }
 
     async function syncLiveNow(force = false) {
       if (!currentUser || isBackgroundSyncing || isLoggingIn || isSavingCase || isSavingComplete) return;
       if (!force && hasOpenModalOrEditing()) return;
       isBackgroundSyncing = true;
+      const prevSig = lastSyncSig;
+      suppressNextSigReset = true;
       try {
         await window.refreshFromSheet();
         const nextSig = buildSyncSignature();
-        if (force || nextSig !== lastSyncSig) {
+        if (force || nextSig !== prevSig) {
           lastSyncSig = nextSig;
           renderAll();
           const activeTab = document.querySelector('.tab-btn.active')?.dataset.tab;
@@ -1443,16 +1450,17 @@
       } catch (err) {
         console.warn('Live sync:', err);
       } finally {
+        suppressNextSigReset = false;
         isBackgroundSyncing = false;
       }
     }
 
     function startLiveSync() {
       stopLiveSync();
-      lastSyncSig = buildSyncSignature();
+      if (!lastSyncSig) lastSyncSig = buildSyncSignature();
       liveSyncTimer = setInterval(() => {
         if (document.visibilityState === 'visible') syncLiveNow(false);
-      }, 15000);
+      }, 6000);
     }
 
     function stopLiveSync() {
@@ -1469,7 +1477,8 @@
     const origRefresh = window.refreshFromSheet;
     window.refreshFromSheet = async function () {
       const res = await origRefresh();
-      lastSyncSig = buildSyncSignature();
+      const nextSig = buildSyncSignature();
+      if (!suppressNextSigReset) lastSyncSig = nextSig;
       startLiveSync();
       return res;
     };
