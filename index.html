@@ -1395,6 +1395,79 @@
     };
     window.syncDeleteCase = async function syncDeleteCase(id) { await window.api('deleteCase', { id }); await window.refreshFromSheet(); renderAll(); };
     window.syncSaveUser = async function syncSaveUser(userObj) { await window.api('saveUser', userObj); await window.refreshFromSheet(); renderUsers(); };
+  let liveSyncTimer = null;
+    let lastSyncSig = '';
+    let isBackgroundSyncing = false;
+
+    function buildSyncSignature() {
+      return (cases || []).map(c => [
+        c.id, c.stt, c.completed || '',
+        c.explainRequest || '', c.explainReply || '',
+        c.proposalRequest || '', c.proposalReply || '',
+        c.explainActor || '', c.proposalActor || ''
+      ].join('|')).join('~');
+    }
+
+    function hasOpenModalOrEditing() {
+      if (document.querySelector('.modal-backdrop.open')) return true;
+      const active = document.activeElement;
+      return !!(active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT'));
+    }
+
+    async function syncLiveNow(force = false) {
+      if (!currentUser || isBackgroundSyncing || isLoggingIn || isSavingCase || isSavingComplete) return;
+      if (!force && hasOpenModalOrEditing()) return;
+      isBackgroundSyncing = true;
+      try {
+        await window.refreshFromSheet();
+        const nextSig = buildSyncSignature();
+        if (force || nextSig !== lastSyncSig) {
+          lastSyncSig = nextSig;
+          renderAll();
+          const activeTab = document.querySelector('.tab-btn.active')?.dataset.tab;
+          if (activeTab === 'staff') renderStaff();
+          if (activeTab === 'users') renderUsers();
+        }
+      } catch (err) {
+        console.warn('Live sync:', err);
+      } finally {
+        isBackgroundSyncing = false;
+      }
+    }
+
+    function startLiveSync() {
+      stopLiveSync();
+      lastSyncSig = buildSyncSignature();
+      liveSyncTimer = setInterval(() => {
+        if (document.visibilityState === 'visible') syncLiveNow(false);
+      }, 15000);
+    }
+
+    function stopLiveSync() {
+      if (liveSyncTimer) { clearInterval(liveSyncTimer); liveSyncTimer = null; }
+    }
+
+    const origLogout = window.logout;
+    window.logout = function () {
+      stopLiveSync();
+      lastSyncSig = '';
+      if (typeof origLogout === 'function') origLogout();
+    };
+
+    const origRefresh = window.refreshFromSheet;
+    window.refreshFromSheet = async function () {
+      const res = await origRefresh();
+      lastSyncSig = buildSyncSignature();
+      startLiveSync();
+      return res;
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && currentUser) syncLiveNow(false);
+    });
+    window.addEventListener('focus', () => {
+      if (currentUser) syncLiveNow(false);
+    });
   })();
   </script>
 </body>
