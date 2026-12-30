@@ -295,8 +295,8 @@
                 <option value="Cần giải trình">Cần giải trình (chưa trả lời)</option>
                 <option value="Đã giải trình">Đã giải trình</option>
                 <option value="Có đề xuất">Có đề xuất</option>
-                <option class="admin-only" value="Có đề xuất (chưa xử lý)">Có đề xuất (chưa xử lý)</option>
-                <option class="admin-only" value="Có đề xuất (đã xử lý)">Có đề xuất (đã xử lý)</option>
+                <option value="Có đề xuất (chưa xử lý)">Có đề xuất (chưa xử lý)</option>
+                <option value="Có đề xuất (đã xử lý)">Có đề xuất (đã xử lý)</option>
               </select>
             </div>
             <div class="admin-only"><label>Cán bộ tham gia</label><select id="f-staff" onchange="renderAll()"><option value="">Tất cả cán bộ</option></select></div>
@@ -705,11 +705,6 @@
         if (el.tagName === 'OPTION') el.hidden = !isAdmin;
         else el.style.display = isAdmin ? '' : 'none';
       });
-      const alertSel = document.getElementById('f-alert');
-      if (alertSel && !isAdmin && (alertSel.value === 'Có đề xuất (chưa xử lý)' || alertSel.value === 'Có đề xuất (đã xử lý)')) {
-        alertSel.value = '';
-      }
-    }
     function handleLogin(e) {
       if (e && e.preventDefault) e.preventDefault();
       loadUsers();
@@ -755,8 +750,8 @@
           else if (alertF === 'Cần giải trình') { if (!(hasReq && !hasReply)) return false; }
           else if (alertF === 'Đã giải trình') { if (!(hasReq && hasReply)) return false; }
           else if (alertF === 'Có đề xuất') { if (!hasProp) return false; }
-          else if (alertF === 'Có đề xuất (chưa xử lý)') { if (!isAdmin || !(propReply && !propReq)) return false; }
-          else if (alertF === 'Có đề xuất (đã xử lý)') { if (!isAdmin || !(propReply && propReq)) return false; }
+          else if (alertF === 'Có đề xuất (chưa xử lý)') { if (!(propReply && !propReq)) return false; }
+          else if (alertF === 'Có đề xuất (đã xử lý)') { if (!(propReply && propReq)) return false; }
           else if (calcAlert(c) !== alertF) return false;
         }
         if (fromStt && Number(c.stt || 0) < fromStt) return false;
